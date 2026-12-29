@@ -3,278 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabungan Cinta • Lagsya & Alisya 🎀</title>
+  <title>Tabungan • Lagsya & Alisya 🕌</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
-
-  <!-- Dekorasi Stiker Melayang -->
-  <div class="floaters" aria-hidden="true">
-    <span class="floater f1">🎀</span>
-    <span class="floater f2">🍓</span>
-    <span class="floater f3">✨</span>
-    <span class="floater f4">💌</span>
-    <span class="floater f5">🌷</span>
-    <span class="floater f6">🧸</span>
-  </div>
-
   <div class="container">
-
-    <!-- HEADER / HERO -->
     <header class="card hero-card">
-      <div class="washi-tape"></div>
-      <div class="hero-badge">🎀 Celengan Masa Depan Berdua</div>
-      <h1>Tabungan Lagsya & Alisya <span class="wiggle">💕</span></h1>
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+      <div class="hero-badge">🌙 Niat Baik • Tabungan Halal Berdua</div>
+      <h1>Tabungan Lagsya &amp; Alisya</h1>
       <p class="sub">
-        Lamaran: <b>16 Mar 2030</b> • Target DP Rumah: <b>Mar 2031</b> • Nikah: <b>2 Agt 2031</b>
+        Lamaran: <b>16 Mar 2030</b> • Target DP Rumah: <b>Mar 2031</b> • Akad Nikah: <b>2 Agt 2031</b>
       </p>
 
       <div class="sync-row">
         <input id="pinInput" type="password" inputmode="numeric" placeholder="🔑 Masukkan PIN (default: 160330)" />
-        <button class="btn-pink" onclick="loadData()">↻ Muat & Sinkronkan</button>
+        <button class="btn-mint" onclick="loadData()">↻ Muat &amp; Sinkronkan</button>
       </div>
       <div id="statusText" class="status-pill">Status: Belum tersinkron ☁️</div>
     </header>
 
-    <!-- PROGRESS BAR LUCU -->
-    <section class="card progress-card">
-      <div class="progress-head">
-        <span>🏁 Perjalanan ke <b>450 Pax Hemat (Rp96 jt)</b></span>
-        <span id="progressPct" class="pct-badge">0%</span>
-      </div>
-      <div class="progress-track">
-        <div id="progressFill" class="progress-fill" style="width: 0%;">
-          <span class="runner">🛵💨</span>
-        </div>
-      </div>
-      <div class="progress-note" id="progressNote">Yuk mulai nabung bareng, sedikit-sedikit jadi bukit! 🌱</div>
-    </section>
+    <nav class="nav-tabs" aria-label="Menu Google Sheet">
+      <button class="nav-tab active" data-page="dashboard">🕌 Dashboard</button>
+      <button class="nav-tab" data-page="tracker">💚 Tracker Nabung</button>
+      <button class="nav-tab" data-page="checklist">📝 Kebutuhan &amp; Checklist</button>
+      <button class="nav-tab" data-page="rumah">🏡 Rumah &amp; KPR</button>
+    </nav>
 
-    <!-- KPI CARDS -->
-    <section class="card">
-      <h2 class="section-title">💰 Celengan Kita Sekarang</h2>
-      <div class="grid-kpi">
-        <div class="kpi kpi-mint">
-          <div class="kpi-emoji">🐷</div>
-          <div class="label">Total Terkumpul</div>
-          <div class="val" id="kpiTotal">Rp0</div>
+    <main id="page-dashboard" class="page active">
+      <section class="card">
+        <div class="progress-head">
+          <span>✨ Ikhtiar Menuju Target Nikah (Budget Hemat)</span>
+          <span id="progressPct" class="pct-badge">0%</span>
         </div>
-        <div class="kpi kpi-blue">
-          <div class="kpi-emoji">👨🏻</div>
-          <div class="label">Setoran Lagsya</div>
-          <div class="val" id="kpiLagsya">Rp0</div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 2%;"></div>
         </div>
-        <div class="kpi kpi-pink">
-          <div class="kpi-emoji">👩🏻</div>
-          <div class="label">Setoran Alisya</div>
-          <div class="val" id="kpiAlisya">Rp0</div>
-        </div>
-        <div class="kpi kpi-butter">
-          <div class="kpi-emoji">🎯</div>
-          <div class="label">Sisa Menuju Rp96 jt</div>
-          <div class="val" id="kpiGap">Rp96.000.000</div>
-        </div>
-      </div>
-    </section>
+        <div class="progress-note" id="progressNote">Bismillah, klik Muat &amp; Sinkronkan untuk menarik data dari Google Sheet 🌱</div>
+      </section>
 
-    <!-- FORM SETORAN -->
-    <section class="card form-card">
-      <div class="washi-tape tape-butter"></div>
-      <h2 class="section-title">✨ Tambah Setoran Baru</h2>
-      <div class="row">
-        <div class="field">
-          <label>📅 Tanggal</label>
-          <input id="depDate" type="date" />
-        </div>
-        <div class="field">
-          <label>🫶 Siapa yang nabung?</label>
-          <select id="depPerson">
-            <option value="Lagsya">👨🏻 Lagsya</option>
-            <option value="Alisya">👩🏻 Alisya</option>
-            <option value="Barengan/Bonus">✨ Barengan / Bonus</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>💸 Nominal (Rp)</label>
-          <input id="depAmount" type="number" min="1" placeholder="Contoh: 500000" />
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label>🫙 Pos Tabungan</label>
-          <select id="depPos">
-            <option value="Celengan Utama">🫙 Celengan Utama</option>
-            <option value="Tabungan Rumah & KPR">🏠 Tabungan Rumah & KPR</option>
-            <option value="Lamaran di Rumah">💍 Lamaran di Rumah</option>
-            <option value="Akad KUA & Resto">💒 Akad KUA & Resto</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>📝 Catatan Manis</label>
-          <input id="depNote" type="text" placeholder="Misal: Setoran rutin bulan ini" />
-        </div>
-        <div class="field field-btn">
-          <button class="btn-choco" onclick="addDeposit()">💾 Simpan ke Sheet</button>
-        </div>
-      </div>
-    </section>
+      <section class="card">
+        <h2 class="section-title">📊 Ringkasan Celengan &amp; Simulasi</h2>
+        <div id="dashSummaryGrid" class="grid-info"></div>
+      </section>
 
-    <!-- TABEL RIWAYAT -->
-    <section class="card">
-      <h2 class="section-title">📖 Buku Catatan Setoran</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Penyetor</th>
-              <th>Pos</th>
-              <th>Catatan</th>
-              <th class="right">Nominal</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="depositRows">
-            <tr>
-              <td colspan="6" class="empty-row">Masukkan PIN lalu klik <b>Muat & Sinkronkan</b> ya 🌷</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <section class="card">
+        <h2 class="section-title">📌 Parameter Utama</h2>
+        <div id="dashParamsGrid" class="grid-info"></div>
+      </section>
+    </main>
+
+    <main id="page-tracker" class="page">
+      <section class="card">
+        <h2 class="section-title">💚 Rekap Setoran Bulanan</h2>
+        <div class="grid-kpi">
+          <div class="kpi kpi-mint"><div class="kpi-emoji">🌿</div><div class="label">Total Terkumpul</div><div class="val" id="kpiTotal">Rp0</div></div>
+          <div class="kpi kpi-sky"><div class="kpi-emoji">🩵</div><div class="label">Setoran Lagsya</div><div class="val" id="kpiLagsya">Rp0</div></div>
+          <div class="kpi kpi-pink"><div class="kpi-emoji">🌸</div><div class="label">Setoran Alisya</div><div class="val" id="kpiAlisya">Rp0</div></div>
+          <div class="kpi kpi-soft"><div class="kpi-emoji">🤲</div><div class="label">Barengan / Bonus</div><div class="val" id="kpiBareng">Rp0</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">✍️ Catat Setoran Baru (Langsung ke Tracker Nabung Bulanan)</h2>
+        <div class="row">
+          <div class="field">
+            <label>📅 Tanggal</label>
+            <input id="depDate" type="date" />
+          </div>
+          <div class="field">
+            <label>🫶 Penyetor</label>
+            <select id="depPerson">
+              <option value="Lagsya">Lagsya</option>
+              <option value="Alisya">Alisya</option>
+              <option value="Barengan / Bonus">Barengan / Bonus</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>💸 Nominal (Rp)</label>
+            <input id="depAmount" type="number" min="1" placeholder="Contoh: 500000" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>🫙 Alokasi Pos</label>
+            <select id="depPos">
+              <option value="Celengan Utama (Bebas / Umum)">Celengan Utama (Bebas / Umum)</option>
+              <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
+              <option value="Mahar &amp; Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
+              <option value="Akad KUA &amp; Resto (2031)">Akad KUA &amp; Resto (2031)</option>
+              <option value="Dana Cadangan &amp; Awal RT">Dana Cadangan &amp; Awal RT</option>
+              <option value="Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)">Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>📝 Catatan</label>
+            <input id="depNote" type="text" placeholder="Misal: Setoran rutin" />
+          </div>
+          <div class="field field-btn">
+            <button class="btn-pink" onclick="addDeposit()">💾 Simpan ke Sheet</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">🗂️ Ringkasan per Alokasi Pos</h2>
+        <div id="posSummaryGrid" class="grid-info"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">📖 Riwayat Setoran</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Periode</th>
+                <th>Penyetor</th>
+                <th>Alokasi Pos</th>
+                <th class="right">Nominal</th>
+                <th class="right">Saldo Kumulatif</th>
+                <th>Catatan</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="depositRows">
+              <tr><td colspan="8" class="empty-row">Klik <b>Muat &amp; Sinkronkan</b> untuk menampilkan data 🌿</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <main id="page-checklist" class="page">
+      <section class="card">
+        <h2 class="section-title">📝 Rincian Kebutuhan &amp; Checklist</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kategori &amp; Item</th>
+                <th>Prioritas</th>
+                <th class="right">Hemat</th>
+                <th class="right">Ideal</th>
+                <th class="right">Realisasi</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="checklistRows">
+              <tr><td colspan="8" class="empty-row">Klik <b>Muat &amp; Sinkronkan</b> untuk menampilkan checklist 🌸</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <main id="page-rumah" class="page">
+      <section class="card">
+        <h2 class="section-title">🏡 Pilihan Opsi &amp; Kapasitas Gaji</h2>
+        <div id="rumahOpsiGrid" class="grid-info"></div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">📋 Parameter &amp; Asumsi Rumah</h2>
+        <div id="rumahParamsGrid" class="grid-info"></div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">💸 Estimasi Biaya Awal Non-DP</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Komponen</th><th class="right">% Harga</th><th class="right">Nominal</th></tr>
+            </thead>
+            <tbody id="rumahNonDpRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">🤝 Ringkasan Beban Tabungan Gabungan</h2>
+        <div id="rumahGabunganGrid" class="grid-info"></div>
+      </section>
+    </main>
 
     <footer class="footer-note">
-      Dibuat penuh cinta untuk Lagsya & Alisya 🎀
+      Semoga Allah mudahkan &amp; berkahi langkah Lagsya &amp; Alisya 🌙
     </footer>
-
   </div>
 
-  <script>
-    // Tempel Web app URL dari Apps Script baru kamu di sini:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxjYG0u5cCXmF2r6gtBcePL__0W20ZNYhWrC2NMDIevKTINNQMO4DMY22Lkvw9RV9xj/exec';
-    const TARGET_NIKAH = 96000000;
-
-    document.getElementById('depDate').value = new Date().toISOString().slice(0, 10);
-
-    function rp(n) {
-      return 'Rp' + Number(n || 0).toLocaleString('id-ID');
-    }
-
-    function setStatus(msg, isError) {
-      const el = document.getElementById('statusText');
-      el.textContent = msg;
-      el.className = 'status-pill ' + (isError ? 'is-error' : 'is-ok');
-    }
-
-    async function callApi(payload) {
-      if (!API_URL || API_URL.includes('GANTI_DENGAN')) {
-        throw new Error('Isi API_URL di index.html dengan URL Web App Apps Script terlebih dahulu.');
-      }
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan.');
-      return json.data;
-    }
-
-    function render(data) {
-      const list = data.deposits || [];
-      let total = 0, lagsya = 0, alisya = 0;
-
-      const tbody = document.getElementById('depositRows');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Belum ada setoran di tab Tracker_Setoran_App. Yuk isi yang pertama! 🌱</td></tr>';
-      } else {
-        tbody.innerHTML = list.map(d => {
-          const nom = Number(d.nominal || 0);
-          total += nom;
-          if (d.penyetor === 'Lagsya') lagsya += nom;
-          if (d.penyetor === 'Alisya') alisya += nom;
-          const cls = d.penyetor === 'Lagsya' ? 'lagsya' : (d.penyetor === 'Alisya' ? 'alisya' : 'bareng');
-          const emo = d.penyetor === 'Lagsya' ? '👨🏻' : (d.penyetor === 'Alisya' ? '👩🏻' : '✨');
-          return `
-            <tr>
-              <td>${d.tanggal || '-'}</td>
-              <td><span class="pill ${cls}">${emo} ${d.penyetor}</span></td>
-              <td>${d.pos || '-'}</td>
-              <td>${d.catatan || '-'}</td>
-              <td class="right"><b class="amt">${rp(nom)}</b></td>
-              <td class="right"><button class="btn-del" onclick="removeDeposit('${d.id}')">🗑️</button></td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('kpiTotal').textContent = rp(total);
-      document.getElementById('kpiLagsya').textContent = rp(lagsya);
-      document.getElementById('kpiAlisya').textContent = rp(alisya);
-      document.getElementById('kpiGap').textContent = rp(Math.max(0, TARGET_NIKAH - total));
-
-      // Update progress bar
-      const pct = Math.min(100, Math.round((total / TARGET_NIKAH) * 100));
-      document.getElementById('progressPct').textContent = pct + '%';
-      document.getElementById('progressFill').style.width = Math.max(pct, 2) + '%';
-      const note = document.getElementById('progressNote');
-      if (pct >= 100) note.textContent = 'Yeay!! Target Rp96 jt sudah tercapai 🎉💍';
-      else if (pct >= 50) note.textContent = 'Sudah lewat setengah jalan, semangat terus berdua! 🌷✨';
-      else if (pct > 0) note.textContent = 'Langkah awal yang manis! Terus konsisten ya 💕';
-      else note.textContent = 'Yuk mulai nabung bareng, sedikit-sedikit jadi bukit! 🌱';
-
-      setStatus(`Tersinkron ke: ${data.spreadsheetTitle} (${list.length} catatan) ✨`, false);
-    }
-
-    async function loadData() {
-      const pin = document.getElementById('pinInput').value.trim();
-      try {
-        setStatus('Memuat data dari Google Sheets... ☁️', false);
-        const data = await callApi({ action: 'getAll', pin });
-        render(data);
-      } catch (e) {
-        setStatus('Gagal: ' + e.message, true);
-      }
-    }
-
-    async function addDeposit() {
-      const pin = document.getElementById('pinInput').value.trim();
-      const tanggal = document.getElementById('depDate').value;
-      const penyetor = document.getElementById('depPerson').value;
-      const nominal = Number(document.getElementById('depAmount').value);
-      const pos = document.getElementById('depPos').value;
-      const catatan = document.getElementById('depNote').value.trim();
-
-      if (!(nominal > 0)) {
-        setStatus('Nominal harus lebih dari 0 ya 🥺', true);
-        return;
-      }
-
-      try {
-        setStatus('Menyimpan ke Google Sheets... ✨', false);
-        const data = await callApi({ action: 'addDeposit', pin, tanggal, penyetor, nominal, pos, catatan });
-        document.getElementById('depAmount').value = '';
-        document.getElementById('depNote').value = '';
-        render(data);
-      } catch (e) {
-        setStatus('Gagal menyimpan: ' + e.message, true);
-      }
-    }
-
-    async function removeDeposit(id) {
-      const pin = document.getElementById('pinInput').value.trim();
-      if (!confirm('Yakin mau hapus setoran ini dari Google Sheets?')) return;
-      try {
-        setStatus('Menghapus catatan... 🫧', false);
-        const data = await callApi({ action: 'deleteDeposit', pin, id });
-        render(data);
-      } catch (e) {
-        setStatus('Gagal menghapus: ' + e.message, true);
-      }
-    }
-  </script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

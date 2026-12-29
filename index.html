@@ -3,177 +3,152 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabungan • Lagsya & Alisya 🕌</title>
+  <title>Tabungan Berkah • Lagsya &amp; Alisya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
-  <div class="container">
+
+  <!-- LAYAR KUNCI PIN (HANYA SAAT MASUK WEB) -->
+  <div id="lockScreen" class="lock-overlay">
+    <div class="lock-card">
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+      <div class="hero-badge">🔒 Akses Privat</div>
+      <h2>Tabungan Lagsya &amp; Alisya</h2>
+      <p class="sub">Masukkan PIN sekali untuk masuk. Setelah masuk, sinkronisasi jalan tanpa PIN.</p>
+
+      <input id="pinGateInput" type="password" inputmode="numeric" maxlength="10" placeholder="🔑 Masukkan PIN (default: 160330)" />
+      <div id="pinGateError" class="gate-error"></div>
+      <button id="btnUnlock" class="btn-mint btn-full" onclick="unlockApp()">Masuk ke Web 🌿</button>
+    </div>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <div id="appContent" class="container" style="display:none;">
     <header class="card hero-card">
       <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
-      <div class="hero-badge">🌙 Niat Baik • Tabungan Halal Berdua</div>
+      <div class="hero-badge">🌙 Terhubung ke Google Sheets Asli</div>
       <h1>Tabungan Lagsya &amp; Alisya</h1>
-      <p class="sub">
-        Lamaran: <b>16 Mar 2030</b> • Target DP Rumah: <b>Mar 2031</b> • Akad Nikah: <b>2 Agt 2031</b>
-      </p>
+      <p class="sub">Rencana tabungan lamaran, nikah KUA &amp; resto, serta tabungan rumah</p>
 
       <div class="sync-row">
-        <input id="pinInput" type="password" inputmode="numeric" placeholder="🔑 Masukkan PIN (default: 160330)" />
         <button class="btn-mint" onclick="loadData()">↻ Muat &amp; Sinkronkan</button>
+        <button class="btn-soft" onclick="lockApp()">🔒 Kunci</button>
       </div>
-      <div id="statusText" class="status-pill">Status: Belum tersinkron ☁️</div>
+      <div id="statusText" class="status-pill">Status: Menunggu sinkronisasi... ☁️</div>
     </header>
 
-    <nav class="nav-tabs" aria-label="Menu Google Sheet">
-      <button class="nav-tab active" data-page="dashboard">🕌 Dashboard</button>
-      <button class="nav-tab" data-page="tracker">💚 Tracker Nabung</button>
-      <button class="nav-tab" data-page="checklist">📝 Kebutuhan &amp; Checklist</button>
+    <nav class="nav-tabs" aria-label="Menu Tabungan">
+      <button class="nav-tab active" data-page="dashboard">📊 Dashboard &amp; Simulasi</button>
+      <button class="nav-tab" data-page="tracker">💰 Tracker Nabung</button>
+      <button class="nav-tab" data-page="checklist">✅ Kebutuhan &amp; Checklist</button>
       <button class="nav-tab" data-page="rumah">🏡 Rumah &amp; KPR</button>
     </nav>
 
-    <main id="page-dashboard" class="page active">
-      <section class="card">
+    <!-- PAGE 1: DASHBOARD & SIMULASI -->
+    <section id="page-dashboard" class="page active">
+      <div class="card">
         <div class="progress-head">
-          <span>✨ Ikhtiar Menuju Target Nikah (Budget Hemat)</span>
-          <span id="progressPct" class="pct-badge">0%</span>
+          <span class="section-title" style="margin:0;">📈 Progress Celengan vs Budget Hemat</span>
+          <b id="progressPct">0%</b>
         </div>
         <div class="progress-track">
-          <div id="progressFill" class="progress-fill" style="width: 2%;"></div>
+          <div id="progressFill" class="progress-fill" style="width:2%;"></div>
         </div>
-        <div class="progress-note" id="progressNote">Bismillah, klik Muat &amp; Sinkronkan untuk menarik data dari Google Sheet 🌱</div>
-      </section>
+      </div>
 
-      <section class="card">
-        <h2 class="section-title">📊 Ringkasan Celengan &amp; Simulasi</h2>
-        <div id="dashSummaryGrid" class="grid-info"></div>
-      </section>
+      <div class="card">
+        <h2 class="section-title">🌿 Ringkasan Celengan &amp; Budget</h2>
+        <div id="dashSummaryGrid" class="info-grid"></div>
+      </div>
 
-      <section class="card">
-        <h2 class="section-title">📌 Parameter Utama</h2>
-        <div id="dashParamsGrid" class="grid-info"></div>
-      </section>
-    </main>
+      <div class="card">
+        <h2 class="section-title">⚙️ Parameter Utama (dari Google Sheet)</h2>
+        <div id="dashParamsGrid" class="info-grid"></div>
+      </div>
 
-    <main id="page-tracker" class="page">
-      <section class="card">
-        <h2 class="section-title">💚 Rekap Setoran Bulanan</h2>
-        <div class="grid-kpi">
-          <div class="kpi kpi-mint"><div class="kpi-emoji">🌿</div><div class="label">Total Terkumpul</div><div class="val" id="kpiTotal">Rp0</div></div>
-          <div class="kpi kpi-sky"><div class="kpi-emoji">🩵</div><div class="label">Setoran Lagsya</div><div class="val" id="kpiLagsya">Rp0</div></div>
-          <div class="kpi kpi-pink"><div class="kpi-emoji">🌸</div><div class="label">Setoran Alisya</div><div class="val" id="kpiAlisya">Rp0</div></div>
-          <div class="kpi kpi-soft"><div class="kpi-emoji">🤲</div><div class="label">Barengan / Bonus</div><div class="val" id="kpiBareng">Rp0</div></div>
+      <div id="dashExtraWrap"></div>
+    </section>
+
+    <!-- PAGE 2: TRACKER NABUNG BULANAN -->
+    <section id="page-tracker" class="page">
+      <div class="kpi-grid">
+        <div class="kpi-card mint"><div class="kpi-label">Total Terkumpul</div><div id="kpiTotal" class="kpi-val">Rp0</div></div>
+        <div class="kpi-card sky"><div class="kpi-label">Setoran Lagsya</div><div id="kpiLagsya" class="kpi-val">Rp0</div></div>
+        <div class="kpi-card pink"><div class="kpi-label">Setoran Alisya</div><div id="kpiAlisya" class="kpi-val">Rp0</div></div>
+        <div class="kpi-card mint"><div class="kpi-label">Barengan / Bonus</div><div id="kpiBareng" class="kpi-val">Rp0</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">✍️ Catat Setoran Baru</h2>
+        <div class="form-row">
+          <div class="field"><label>📅 Tanggal</label><input id="depDate" type="date" /></div>
+          <div class="field"><label>🫶 Penyetor</label><select id="depPerson"></select></div>
+          <div class="field"><label>💸 Nominal (Rp)</label><input id="depAmount" type="number" min="1" placeholder="500000" /></div>
         </div>
-      </section>
-
-      <section class="card">
-        <h2 class="section-title">✍️ Catat Setoran Baru (Langsung ke Tracker Nabung Bulanan)</h2>
-        <div class="row">
-          <div class="field">
-            <label>📅 Tanggal</label>
-            <input id="depDate" type="date" />
-          </div>
-          <div class="field">
-            <label>🫶 Penyetor</label>
-            <select id="depPerson">
-              <option value="Lagsya">Lagsya</option>
-              <option value="Alisya">Alisya</option>
-              <option value="Barengan / Bonus">Barengan / Bonus</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>💸 Nominal (Rp)</label>
-            <input id="depAmount" type="number" min="1" placeholder="Contoh: 500000" />
-          </div>
+        <div class="form-row">
+          <div class="field"><label>🫙 Alokasi Pos</label><select id="depPos"></select></div>
+          <div class="field"><label>📝 Catatan</label><input id="depNote" type="text" placeholder="Setoran rutin" /></div>
+          <div class="field field-btn"><button class="btn-pink btn-full" onclick="addDeposit()">💾 Simpan Setoran</button></div>
         </div>
-        <div class="row">
-          <div class="field">
-            <label>🫙 Alokasi Pos</label>
-            <select id="depPos">
-              <option value="Celengan Utama (Bebas / Umum)">Celengan Utama (Bebas / Umum)</option>
-              <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
-              <option value="Mahar &amp; Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
-              <option value="Akad KUA &amp; Resto (2031)">Akad KUA &amp; Resto (2031)</option>
-              <option value="Dana Cadangan &amp; Awal RT">Dana Cadangan &amp; Awal RT</option>
-              <option value="Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)">Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>📝 Catatan</label>
-            <input id="depNote" type="text" placeholder="Misal: Setoran rutin" />
-          </div>
-          <div class="field field-btn">
-            <button class="btn-pink" onclick="addDeposit()">💾 Simpan ke Sheet</button>
-          </div>
-        </div>
-      </section>
+      </div>
 
-      <section class="card">
-        <h2 class="section-title">🗂️ Ringkasan per Alokasi Pos</h2>
-        <div id="posSummaryGrid" class="grid-info"></div>
-      </section>
+      <div class="card">
+        <h2 class="section-title">🫙 Ringkasan per Alokasi Pos</h2>
+        <div id="posSummaryGrid" class="info-grid"></div>
+      </div>
 
-      <section class="card">
-        <h2 class="section-title">📖 Riwayat Setoran</h2>
+      <div class="card">
+        <h2 class="section-title">📒 Riwayat Setoran</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Tanggal</th>
-                <th>Periode</th>
-                <th>Penyetor</th>
-                <th>Alokasi Pos</th>
-                <th class="right">Nominal</th>
-                <th class="right">Saldo Kumulatif</th>
-                <th>Catatan</th>
-                <th></th>
+                <th>Tanggal</th><th>Periode</th><th>Penyetor</th><th>Alokasi Pos</th>
+                <th class="right">Nominal</th><th class="right">Saldo Kumulatif</th><th>Catatan</th><th class="right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="depositRows">
-              <tr><td colspan="8" class="empty-row">Klik <b>Muat &amp; Sinkronkan</b> untuk menampilkan data 🌿</td></tr>
-            </tbody>
+            <tbody id="depositRows"></tbody>
           </table>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <main id="page-checklist" class="page">
-      <section class="card">
-        <h2 class="section-title">📝 Rincian Kebutuhan &amp; Checklist</h2>
+    <!-- PAGE 3: RINCIAN KEBUTUHAN & CHECKLIST -->
+    <section id="page-checklist" class="page">
+      <div class="card">
+        <h2 class="section-title">✅ Rincian Kebutuhan &amp; Checklist</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>No</th>
-                <th>Kategori &amp; Item</th>
-                <th>Prioritas</th>
-                <th class="right">Hemat</th>
-                <th class="right">Ideal</th>
-                <th class="right">Realisasi</th>
-                <th>Status</th>
-                <th></th>
+                <th>No</th><th>Item &amp; Kategori</th><th>Prioritas</th>
+                <th class="right">Budget Hemat</th><th class="right">Budget Ideal</th>
+                <th class="right">Realisasi (Rp)</th><th>Status</th><th class="right">Simpan</th>
               </tr>
             </thead>
-            <tbody id="checklistRows">
-              <tr><td colspan="8" class="empty-row">Klik <b>Muat &amp; Sinkronkan</b> untuk menampilkan checklist 🌸</td></tr>
-            </tbody>
+            <tbody id="checklistRows"></tbody>
           </table>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <main id="page-rumah" class="page">
-      <section class="card">
-        <h2 class="section-title">🏡 Pilihan Opsi &amp; Kapasitas Gaji</h2>
-        <div id="rumahOpsiGrid" class="grid-info"></div>
-      </section>
-      <section class="card">
-        <h2 class="section-title">📋 Parameter &amp; Asumsi Rumah</h2>
-        <div id="rumahParamsGrid" class="grid-info"></div>
-      </section>
-      <section class="card">
-        <h2 class="section-title">💸 Estimasi Biaya Awal Non-DP</h2>
+    <!-- PAGE 4: TABUNGAN RUMAH & KPR -->
+    <section id="page-rumah" class="page">
+      <div class="card">
+        <h2 class="section-title">🏠 Pilihan Opsi &amp; Kapasitas Gaji</h2>
+        <div id="rumahOpsiGrid" class="info-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">📐 Parameter &amp; Asumsi Rumah Bekas</h2>
+        <div id="rumahParamsGrid" class="info-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🧾 Estimasi Biaya Awal Non-DP</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -182,18 +157,21 @@
             <tbody id="rumahNonDpRows"></tbody>
           </table>
         </div>
-      </section>
-      <section class="card">
-        <h2 class="section-title">🤝 Ringkasan Beban Tabungan Gabungan</h2>
-        <div id="rumahGabunganGrid" class="grid-info"></div>
-      </section>
-    </main>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">🤝 Ringkasan Beban Gabungan (Rumah + Nikah)</h2>
+        <div id="rumahGabunganGrid" class="info-grid"></div>
+      </div>
+
+      <div id="rumahExtraWrap"></div>
+    </section>
 
     <footer class="footer-note">
       Semoga Allah mudahkan &amp; berkahi langkah Lagsya &amp; Alisya 🌙
     </footer>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

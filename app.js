@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxjYG0u5cCXmF2r6gtBcePL__0W20ZNYhWrC2NMDIevKTINNQMO4DMY22Lkvw9RV9xj/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby1N8L2L8VCHC6UEyiHlyf74kb0W4p_7v8GK-w248mr_vg9QqRxYTvfi32mAqHCpYqo/exec';
 const CACHE_KEY = 'tabungan_islami_gsheet_cache_v7';
 const SESSION_KEY = 'tabungan_islami_unlocked_v7';
 

@@ -1,14 +1,10 @@
-// Ganti dengan URL Web App dari Apps Script yang di-deploy langsung dari Google Sheet kalian:
 const API_URL = 'https://script.google.com/macros/s/AKfycbxjYG0u5cCXmF2r6gtBcePL__0W20ZNYhWrC2NMDIevKTINNQMO4DMY22Lkvw9RV9xj/exec';
-const TARGET_NIKAH = 96000000;
-const CACHE_KEY = 'tabungan_lagsya_alisya_cache_v1';
+const CACHE_KEY = 'tabungan_islami_gsheet_cache_v4';
 
 const state = {
   pin: '',
-  data: { spreadsheetTitle: 'Google Sheet', deposits: [] },
-  busy: false,
-  queue: Promise.resolve(),
-  pollTimer: null
+  data: null,
+  queue: Promise.resolve()
 };
 
 function rp(n) {
@@ -22,30 +18,6 @@ function setStatus(msg, isError = false) {
   el.className = 'status-pill ' + (isError ? 'is-error' : 'is-ok');
 }
 
-function setBusy(flag) {
-  state.busy = flag;
-  document.querySelectorAll('button').forEach((btn) => {
-    if (btn.dataset.keepEnabled === '1') return;
-    btn.disabled = flag;
-  });
-}
-
-function saveCache(data) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
-  } catch (_) {}
-}
-
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw).data || null;
-  } catch (_) {
-    return null;
-  }
-}
-
 function enqueue(fn) {
   const run = state.queue.then(fn, fn);
   state.queue = run.catch(() => {});
@@ -53,203 +25,198 @@ function enqueue(fn) {
 }
 
 async function callApi(payload) {
-  if (!API_URL || API_URL.includes('GANTI_DENGAN')) {
-    throw new Error('Isi API_URL di app.js terlebih dahulu.');
-  }
-  const ctrl = new AbortController();
-  const timeout = setTimeout(() => ctrl.abort(), 15000);
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal
-    });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan.');
-    return json.data;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan.');
+  return json.data;
 }
 
-function animateNumber(el, target) {
-  if (!el) return;
-  const start = Number(el.dataset.val || 0);
-  const end = Number(target || 0);
-  el.dataset.val = String(end);
-  if (start === end) {
-    el.textContent = rp(end);
-    return;
-  }
-  const t0 = performance.now();
-  const dur = 360;
-  function step(now) {
-    const p = Math.min(1, (now - t0) / dur);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = rp(Math.round(start + (end - start) * eased));
-    if (p < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+function switchPage(pageKey) {
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === pageKey);
+  });
+  document.querySelectorAll('.page').forEach(pg => {
+    pg.classList.toggle('active', pg.id === `page-${pageKey}`);
+  });
 }
 
-function render(data) {
+function renderAll(data) {
   state.data = data;
-  saveCache(data);
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
 
-  const list = Array.isArray(data.deposits) ? data.deposits : [];
-  let total = 0;
-  let lagsya = 0;
-  let alisya = 0;
+  document.getElementById('dashSummaryGrid').innerHTML = (data.dashboard?.summary || []).map(x => `
+    <div class="info-box"><div class="info-label">${x.label}</div><div class="info-val">${x.value}</div></div>
+  `).join('');
 
-  const tbody = document.getElementById('depositRows');
-  if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Belum ada setoran di tab Tracker_Setoran_App. Yuk isi yang pertama! 🌱</td></tr>';
-  } else {
-    const frag = document.createDocumentFragment();
-    list.forEach((d) => {
-      const nom = Number(d.nominal || 0);
-      total += nom;
-      if (d.penyetor === 'Lagsya') lagsya += nom;
-      if (d.penyetor === 'Alisya') alisya += nom;
+  document.getElementById('dashParamsGrid').innerHTML = (data.dashboard?.params || []).map(x => `
+    <div class="info-box"><div class="info-label">${x.label}</div><div class="info-val">${x.value}</div></div>
+  `).join('');
 
-      const cls = d.penyetor === 'Lagsya' ? 'lagsya' : d.penyetor === 'Alisya' ? 'alisya' : 'bareng';
-      const emo = d.penyetor === 'Lagsya' ? '👨🏻' : d.penyetor === 'Alisya' ? '👩🏻' : '✨';
+  const pctItem = (data.dashboard?.summary || []).find(x => x.label.toLowerCase().includes('progress'));
+  const pctNum = pctItem ? parseFloat(String(pctItem.value).replace(',', '.').replace(/[^0-9.]/g, '')) || 0 : 0;
+  document.getElementById('progressPct').textContent = pctItem ? pctItem.value : '0%';
+  document.getElementById('progressFill').style.width = Math.min(100, Math.max(pctNum, 2)) + '%';
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${d.tanggal || '-'}</td>
-        <td><span class="pill ${cls}">${emo} ${d.penyetor}</span></td>
-        <td>${d.pos || '-'}</td>
-        <td>${d.catatan || '-'}</td>
-        <td class="right"><b class="amt">${rp(nom)}</b></td>
-        <td class="right"><button class="btn-del" data-id="${d.id}">🗑️</button></td>
-      `;
-      frag.appendChild(tr);
-    });
-    tbody.replaceChildren(frag);
+  if (data.master?.penyetor?.length) {
+    document.getElementById('depPerson').innerHTML = data.master.penyetor.map(p => `<option value="${p}">${p}</option>`).join('');
+  }
+  if (data.master?.alokasiPos?.length) {
+    document.getElementById('depPos').innerHTML = data.master.alokasiPos.map(p => `<option value="${p}">${p}</option>`).join('');
   }
 
-  animateNumber(document.getElementById('kpiTotal'), total);
-  animateNumber(document.getElementById('kpiLagsya'), lagsya);
-  animateNumber(document.getElementById('kpiAlisya'), alisya);
-  animateNumber(document.getElementById('kpiGap'), Math.max(0, TARGET_NIKAH - total));
+  const kpi = data.tracker?.kpi || { total: 0, lagsya: 0, alisya: 0, bareng: 0 };
+  document.getElementById('kpiTotal').textContent = rp(kpi.total);
+  document.getElementById('kpiLagsya').textContent = rp(kpi.lagsya);
+  document.getElementById('kpiAlisya').textContent = rp(kpi.alisya);
+  document.getElementById('kpiBareng').textContent = rp(kpi.bareng);
 
-  const pct = Math.min(100, Math.round((total / TARGET_NIKAH) * 100));
-  document.getElementById('progressPct').textContent = pct + '%';
-  document.getElementById('progressFill').style.width = Math.max(pct, 2) + '%';
+  document.getElementById('posSummaryGrid').innerHTML = (data.tracker?.posSummary || []).map(p => `
+    <div class="info-box"><div class="info-label">${p.pos}</div><div class="info-val">${p.total}</div></div>
+  `).join('');
 
-  const note = document.getElementById('progressNote');
-  if (pct >= 100) note.textContent = 'Yeay!! Target Rp96 jt sudah tercapai 🎉💍';
-  else if (pct >= 50) note.textContent = 'Sudah lewat setengah jalan, semangat terus berdua! 🌷✨';
-  else if (pct > 0) note.textContent = 'Langkah awal yang manis! Terus konsisten ya 💕';
-  else note.textContent = 'Yuk mulai nabung bareng, sedikit-sedikit jadi bukit! 🌱';
+  const depList = data.tracker?.deposits || [];
+  const depBody = document.getElementById('depositRows');
+  if (!depList.length) {
+    depBody.innerHTML = '<tr><td colspan="8" class="empty-row">Belum ada setoran di Tracker Nabung Bulanan.</td></tr>';
+  } else {
+    depBody.innerHTML = depList.map(d => {
+      const cls = d.penyetor === 'Lagsya' ? 'lagsya' : (d.penyetor === 'Alisya' ? 'alisya' : 'bareng');
+      return `
+        <tr>
+          <td>${d.tanggal || '-'}</td>
+          <td>${d.periode || '-'}</td>
+          <td><span class="pill ${cls}">${d.penyetor}</span></td>
+          <td>${d.pos || '-'}</td>
+          <td class="right"><b>${d.nominalDisplay || rp(d.nominal)}</b></td>
+          <td class="right">${d.saldoKumulatif || '-'}</td>
+          <td>${d.catatan || '-'}</td>
+          <td class="right"><button class="btn-del" onclick="removeDeposit(${d.rowIndex})">🗑️</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
 
-  setStatus(`Tersinkron ke: ${data.spreadsheetTitle || 'Google Sheet'} (${list.length} catatan) ✨`, false);
+  const statusOpts = data.master?.status || ['Belum', 'Cicil / DP', 'Aman / Lunas', 'Skip / Gak Jadi'];
+  document.getElementById('checklistRows').innerHTML = (data.checklist || []).map(item => `
+    <tr>
+      <td>${item.no}</td>
+      <td><b>${item.nama}</b><br><small style="color:#6c827c;">${item.kategori}</small></td>
+      <td>${item.prioritas}</td>
+      <td class="right">${item.budgetHemat}</td>
+      <td class="right">${item.budgetIdeal}</td>
+      <td class="right"><input class="mini-input" type="number" id="real-${item.rowIndex}" value="${item.realisasi}" /></td>
+      <td>
+        <select class="mini-input" id="stat-${item.rowIndex}">
+          ${statusOpts.map(s => `<option value="${s}" ${s === item.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td class="right"><button class="btn-save-mini" onclick="saveChecklist(${item.rowIndex})">Simpan</button></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('rumahOpsiGrid').innerHTML = (data.rumah?.opsi || []).map(x => `
+    <div class="info-box"><div class="info-label">${x.label}</div><div class="info-val">${x.value}</div><div class="info-note">${x.note || ''}</div></div>
+  `).join('');
+
+  document.getElementById('rumahParamsGrid').innerHTML = (data.rumah?.params || []).map(x => `
+    <div class="info-box"><div class="info-label">${x.label}</div><div class="info-val">${x.value}</div></div>
+  `).join('');
+
+  document.getElementById('rumahNonDpRows').innerHTML = (data.rumah?.nonDp || []).map(x => `
+    <tr><td>${x.label}</td><td class="right">${x.pct}</td><td class="right"><b>${x.nominal}</b></td></tr>
+  `).join('');
+
+  document.getElementById('rumahGabunganGrid').innerHTML = (data.rumah?.gabungan || []).map(x => `
+    <div class="info-box"><div class="info-label">${x.label}</div><div class="info-val">${x.value}</div><div class="info-note">${x.note || ''}</div></div>
+  `).join('');
+
+  setStatus(`Tersinkron ke: ${data.spreadsheetTitle} ✨`, false);
 }
 
-function loadData(silent = false) {
-  const pinInput = document.getElementById('pinInput');
-  const pin = (pinInput ? pinInput.value.trim() : '') || state.pin;
+function loadData() {
+  const pin = document.getElementById('pinInput').value.trim() || state.pin;
   state.pin = pin;
-
   return enqueue(async () => {
     try {
-      if (!silent) {
-        setBusy(true);
-        setStatus('Memuat data dari Google Sheets... ☁️', false);
-      }
+      setStatus('Memuat data dari Google Sheets... ☁️', false);
       const data = await callApi({ action: 'getAll', pin });
-      render(data);
+      renderAll(data);
     } catch (e) {
-      if (!silent) setStatus('Gagal: ' + e.message, true);
-    } finally {
-      if (!silent) setBusy(false);
+      setStatus('Gagal: ' + e.message, true);
     }
   });
 }
 
 function addDeposit() {
-  const pin = (document.getElementById('pinInput').value.trim()) || state.pin;
+  const pin = document.getElementById('pinInput').value.trim() || state.pin;
   const tanggal = document.getElementById('depDate').value;
   const penyetor = document.getElementById('depPerson').value;
-  const nominal = Number(document.getElementById('depAmount').value);
   const pos = document.getElementById('depPos').value;
+  const nominal = Number(document.getElementById('depAmount').value);
   const catatan = document.getElementById('depNote').value.trim();
 
   if (!(nominal > 0)) {
-    setStatus('Nominal harus lebih dari 0 ya 🥺', true);
+    setStatus('Nominal harus lebih dari 0 ya.', true);
     return;
   }
 
-  state.pin = pin;
-
-  // Optimistic update: tampilkan dulu di layar biar terasa instan
-  const tempId = 'TMP-' + Date.now();
-  const optimistic = {
-    ...state.data,
-    deposits: [{ id: tempId, tanggal, penyetor, nominal, pos, catatan }, ...(state.data.deposits || [])]
-  };
-  render(optimistic);
-
   return enqueue(async () => {
     try {
-      setBusy(true);
-      setStatus('Menyimpan ke Google Sheets... ✨', false);
-      const data = await callApi({ action: 'addDeposit', pin, tanggal, penyetor, nominal, pos, catatan });
+      setStatus('Menyimpan ke Tracker Nabung Bulanan... ✨', false);
+      const data = await callApi({ action: 'addDeposit', pin, tanggal, penyetor, pos, nominal, catatan });
       document.getElementById('depAmount').value = '';
       document.getElementById('depNote').value = '';
-      render(data);
+      renderAll(data);
     } catch (e) {
       setStatus('Gagal menyimpan: ' + e.message, true);
-      await loadData(true);
-    } finally {
-      setBusy(false);
     }
   });
 }
 
-function removeDeposit(id) {
-  const pin = (document.getElementById('pinInput').value.trim()) || state.pin;
-  if (!confirm('Yakin mau hapus setoran ini dari Google Sheets?')) return;
+function removeDeposit(rowIndex) {
+  const pin = document.getElementById('pinInput').value.trim() || state.pin;
+  if (!confirm('Hapus setoran ini dari Tracker Nabung Bulanan?')) return;
+  return enqueue(async () => {
+    try {
+      setStatus('Menghapus baris setoran...', false);
+      const data = await callApi({ action: 'deleteDeposit', pin, rowIndex });
+      renderAll(data);
+    } catch (e) {
+      setStatus('Gagal menghapus: ' + e.message, true);
+    }
+  });
+}
 
-  const prev = state.data;
-  render({ ...prev, deposits: (prev.deposits || []).filter((d) => d.id !== id) });
+function saveChecklist(rowIndex) {
+  const pin = document.getElementById('pinInput').value.trim() || state.pin;
+  const realisasi = Number(document.getElementById(`real-${rowIndex}`).value || 0);
+  const status = document.getElementById(`stat-${rowIndex}`).value;
 
   return enqueue(async () => {
     try {
-      setBusy(true);
-      setStatus('Menghapus catatan... 🫧', false);
-      const data = await callApi({ action: 'deleteDeposit', pin, id });
-      render(data);
+      setStatus('Memperbarui checklist di Google Sheets...', false);
+      const data = await callApi({ action: 'updateChecklist', pin, rowIndex, realisasi, status });
+      renderAll(data);
     } catch (e) {
-      setStatus('Gagal menghapus: ' + e.message, true);
-      render(prev);
-    } finally {
-      setBusy(false);
+      setStatus('Gagal update checklist: ' + e.message, true);
     }
   });
-}
-
-function startPolling() {
-  if (state.pollTimer) clearInterval(state.pollTimer);
-  state.pollTimer = setInterval(() => {
-    if (!state.pin || state.busy || document.hidden) return;
-    loadData(true);
-  }, 15000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const dateEl = document.getElementById('depDate');
-  if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+  if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
 
-  const cached = readCache();
-  if (cached) render(cached);
-
-  document.getElementById('depositRows')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('.btn-del');
-    if (btn && btn.dataset.id) removeDeposit(btn.dataset.id);
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchPage(btn.dataset.page));
   });
 
-  startPolling();
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) renderAll(JSON.parse(raw));
+  } catch (_) {}
 });

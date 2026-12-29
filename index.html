@@ -1,1919 +1,280 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rencana Tabungan Lamaran, Nikah & Rumah — Lagsya & Alisya</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --blue: #4a7fb5;
-      --blue-bg: #eef5fc;
-      --blue-border: #c5dcf1;
-      --sage: #4d856a;
-      --sage-bg: #ebf5f0;
-      --sage-border: #c0dfd0;
-      --pink: #c96a82;
-      --pink-bg: #fdf0f3;
-      --pink-border: #f3cdd6;
-      --cream: #fbfaf7;
-      --slate: #24303e;
-      --muted: #5f6f82;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--cream);
-      color: var(--slate);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid #e6e3dc;
-      border-radius: 16px;
-      box-shadow: 0 2px 12px rgba(36, 48, 62, 0.04);
-    }
-
-    .tab-btn {
-      transition: all 0.16s ease;
-      white-space: nowrap;
-      border: 1px solid #dfdCD4;
-      background: #ffffff;
-      color: #46586b;
-    }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #ffffff;
-      border-color: var(--blue);
-      box-shadow: 0 4px 12px rgba(74, 127, 181, 0.22);
-    }
-
-    .sub-pill {
-      transition: all 0.15s ease;
-      border: 1px solid #dce5ef;
-      background: #ffffff;
-      color: #46586b;
-    }
-    .sub-pill.active {
-      background: var(--sage);
-      color: #ffffff;
-      border-color: var(--sage);
-    }
-
-    .chip-btn {
-      transition: all 0.15s ease;
-      border: 1px solid #d5e1ec;
-      background: #ffffff;
-      color: #3a4c5e;
-      cursor: pointer;
-    }
-    .chip-btn.active {
-      background: var(--blue-bg);
-      border-color: var(--blue);
-      color: var(--blue);
-      font-weight: 700;
-    }
-
-    .input-ctrl {
-      width: 100%;
-      padding: 8px 11px;
-      border: 1px solid #ced9e4;
-      border-radius: 10px;
-      font-size: 0.875rem;
-      color: var(--slate);
-      background: #ffffff;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .input-ctrl:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(74, 127, 181, 0.15);
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th {
-      font-size: 0.71rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: #3d4f63;
-      background: #f4f6f9;
-      padding: 10px 11px;
-      border-bottom: 1px solid #dfe7ef;
-      white-space: nowrap;
-    }
-
-    td {
-      font-size: 0.82rem;
-      padding: 9px 11px;
-      border-bottom: 1px solid #f1f0ec;
-      vertical-align: middle;
-    }
-
-    .row-highlight {
-      background: var(--blue-bg) !important;
-      font-weight: 600;
-    }
-
-    .sticky-col {
-      position: sticky;
-      left: 0;
-      background: inherit;
-      z-index: 1;
-    }
-    thead .sticky-col {
-      background: #f4f6f9;
-      z-index: 2;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .ai-msg-bot {
-      background: #f7fafd;
-      border: 1px solid #dde8f3;
-    }
-    .ai-msg-user {
-      background: var(--pink-bg);
-      border: 1px solid var(--pink-border);
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabungan Cinta • Lagsya & Alisya 🎀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="min-h-screen pb-16">
+<body>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
-
-  <!-- MODAL KONFIRMASI -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-    <div class="card w-full max-w-md p-6">
-      <h3 id="confirmTitle" class="text-base font-extrabold text-[#24303e]">Konfirmasi</h3>
-      <p id="confirmMessage" class="mt-2 text-sm text-[#5f6f82]">Apakah Anda yakin?</p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfirmModal()" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
-        <button id="confirmOkBtn" class="rounded-xl bg-[#c96a82] px-4 py-2 text-xs font-bold text-white hover:opacity-90">Ya, Lanjutkan</button>
-      </div>
-    </div>
+  <!-- Dekorasi Stiker Melayang -->
+  <div class="floaters" aria-hidden="true">
+    <span class="floater f1">🎀</span>
+    <span class="floater f2">🍓</span>
+    <span class="floater f3">✨</span>
+    <span class="floater f4">💌</span>
+    <span class="floater f5">🌷</span>
+    <span class="floater f6">🧸</span>
   </div>
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-30 border-b border-[#e5e2da] bg-white/95 backdrop-blur-md">
-    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-[#24303e] sm:text-lg">
-              Rencana Tabungan Lamaran, Nikah &amp; Rumah — Lagsya &amp; Alisya
-            </h1>
-            <span class="inline-flex items-center rounded-full border border-[#f3cdd6] bg-[#fdf0f3] px-2.5 py-0.5 text-[11px] font-bold text-[#c96a82]">
-              16 Mar 2030 • Mar 2031 • 2 Agt 2031
-            </span>
-          </div>
-          <p class="mt-0.5 text-xs text-[#5f6f82]">
-            Mandiri Offline-First (<code class="rounded bg-[#eef5fc] px-1 py-0.5 text-[11px] text-[#4a7fb5]">localStorage: tabungan_lagsya_alisya_v3</code>) • Biru Lembut – Hijau Sage – Pink Blush
-          </p>
-        </div>
+  <div class="container">
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="exportBackupJSON()" class="rounded-xl border border-[#c5dcf1] bg-[#eef5fc] px-3 py-1.5 text-xs font-bold text-[#4a7fb5] hover:opacity-90">
-            ⬇ Export JSON
-          </button>
-          <label class="cursor-pointer rounded-xl border border-[#c0dfd0] bg-[#ebf5f0] px-3 py-1.5 text-xs font-bold text-[#4d856a] hover:opacity-90">
-            ⬆ Import JSON
-            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
-          </label>
-          <button onclick="exportTrackerCSV()" class="rounded-xl border border-[#d6e0ea] bg-white px-3 py-1.5 text-xs font-bold text-[#24303e] hover:bg-slate-50">
-            📄 Export CSV
-          </button>
-          <button onclick="promptResetData()" class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3] px-3 py-1.5 text-xs font-bold text-[#c96a82] hover:opacity-90">
-            ↺ Reset
-          </button>
+    <!-- HEADER / HERO -->
+    <header class="card hero-card">
+      <div class="washi-tape"></div>
+      <div class="hero-badge">🎀 Celengan Masa Depan Berdua</div>
+      <h1>Tabungan Lagsya & Alisya <span class="wiggle">💕</span></h1>
+      <p class="sub">
+        Lamaran: <b>16 Mar 2030</b> • Target DP Rumah: <b>Mar 2031</b> • Nikah: <b>2 Agt 2031</b>
+      </p>
+
+      <div class="sync-row">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="🔑 Masukkan PIN (default: 160330)" />
+        <button class="btn-pink" onclick="loadData()">↻ Muat & Sinkronkan</button>
+      </div>
+      <div id="statusText" class="status-pill">Status: Belum tersinkron ☁️</div>
+    </header>
+
+    <!-- PROGRESS BAR LUCU -->
+    <section class="card progress-card">
+      <div class="progress-head">
+        <span>🏁 Perjalanan ke <b>450 Pax Hemat (Rp96 jt)</b></span>
+        <span id="progressPct" class="pct-badge">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%;">
+          <span class="runner">🛵💨</span>
         </div>
       </div>
+      <div class="progress-note" id="progressNote">Yuk mulai nabung bareng, sedikit-sedikit jadi bukit! 🌱</div>
+    </section>
 
-      <!-- 6 TAB NAV -->
-      <nav class="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
-        <button class="tab-btn active rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="dashboard" onclick="switchTab('dashboard')">1. Dashboard &amp; Roadmap</button>
-        <button class="tab-btn rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="nikah" onclick="switchTab('nikah')">2. Opsi Nikah &amp; Resto</button>
-        <button class="tab-btn rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="rumah" onclick="switchTab('rumah')">3. Opsi Rumah &amp; KPR</button>
-        <button class="tab-btn rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="checklist" onclick="switchTab('checklist')">4. Checklist Kebutuhan</button>
-        <button class="tab-btn rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="tracker" onclick="switchTab('tracker')">5. Tracker Nabung</button>
-        <button class="tab-btn rounded-xl px-3.5 py-2 text-xs font-bold sm:text-[13px]" data-tab="ai" onclick="switchTab('ai')">6. AI &amp; Referensi Nyata</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="mx-auto mt-5 max-w-7xl px-4 sm:px-6">
-
-    <!-- ===================================================== -->
-    <!-- TAB 1: DASHBOARD & ROADMAP                            -->
-    <!-- ===================================================== -->
-    <section id="tab-dashboard" class="tab-section space-y-5">
-
-      <!-- BADGE PERINGATAN KUA SABTU -->
-      <div id="kuaWarningBanner" class="card flex flex-col gap-3 border-[#f3cdd6] bg-[#fdf0f3] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="text-xs leading-relaxed text-[#24303e]">
-          <span class="mr-1.5 inline-flex items-center rounded-full bg-[#c96a82] px-2 py-0.5 text-[10px] font-bold text-white">INFO KUA SABTU</span>
-          Tanggal nikah <strong>Sabtu, 2 Agustus 2031</strong> jatuh di akhir pekan. Biaya administrasi KUA di luar jam kantor/akhir pekan umumnya <strong>Rp600.000</strong>.
+    <!-- KPI CARDS -->
+    <section class="card">
+      <h2 class="section-title">💰 Celengan Kita Sekarang</h2>
+      <div class="grid-kpi">
+        <div class="kpi kpi-mint">
+          <div class="kpi-emoji">🐷</div>
+          <div class="label">Total Terkumpul</div>
+          <div class="val" id="kpiTotal">Rp0</div>
         </div>
-        <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-[#f3cdd6] bg-white px-3 py-2 text-xs font-bold text-[#c96a82]">
-          <input id="dashKuaToggle" type="checkbox" class="h-4 w-4 accent-[#c96a82]" onchange="toggleKuaSabtu(this.checked)">
-          Masukkan KUA Sabtu Rp600.000 ke Paket Hemat
-        </label>
-      </div>
-
-      <!-- COUNTDOWN 3 FASE -->
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div class="card border-t-4 border-t-[#4a7fb5] bg-gradient-to-br from-[#eef5fc] to-white p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wide text-[#4a7fb5]">Fase 1 • Lamaran di Rumah</span>
-            <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#4a7fb5]">38 / 39 Bln</span>
-          </div>
-          <div class="mt-1 text-base font-extrabold text-[#24303e]">Sabtu, 16 Maret 2030</div>
-          <div id="cdLamaran" class="mt-2 text-sm font-extrabold text-[#4a7fb5]">Menghitung...</div>
+        <div class="kpi kpi-blue">
+          <div class="kpi-emoji">👨🏻</div>
+          <div class="label">Setoran Lagsya</div>
+          <div class="val" id="kpiLagsya">Rp0</div>
         </div>
-
-        <div class="card border-t-4 border-t-[#4d856a] bg-gradient-to-br from-[#ebf5f0] to-white p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wide text-[#4d856a]">Fase 2 • Target DP Rumah</span>
-            <span id="cdDpMonthsBadge" class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#4d856a]">50 Bln</span>
-          </div>
-          <div id="cdDpDateLabel" class="mt-1 text-base font-extrabold text-[#24303e]">Maret 2031</div>
-          <div id="cdDp" class="mt-2 text-sm font-extrabold text-[#4d856a]">Menghitung...</div>
+        <div class="kpi kpi-pink">
+          <div class="kpi-emoji">👩🏻</div>
+          <div class="label">Setoran Alisya</div>
+          <div class="val" id="kpiAlisya">Rp0</div>
         </div>
-
-        <div class="card border-t-4 border-t-[#c96a82] bg-gradient-to-br from-[#fdf0f3] to-white p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wide text-[#c96a82]">Fase 3 • Nikah (KUA + Resto)</span>
-            <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#c96a82]">55 / 56 Bln</span>
-          </div>
-          <div class="mt-1 text-base font-extrabold text-[#24303e]">Sabtu, 2 Agustus 2031</div>
-          <div id="cdNikah" class="mt-2 text-sm font-extrabold text-[#c96a82]">Menghitung...</div>
-        </div>
-      </div>
-
-      <!-- KPI RINGKAS -->
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card border-l-4 border-l-[#4d856a] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Saldo Terkumpul</div>
-          <div id="kpiSaldo" class="mt-1 text-xl font-extrabold text-[#4d856a]">Rp1.000.000</div>
-          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#ebf5f0]">
-            <div id="kpiProgressBar" class="h-full rounded-full bg-[#4d856a]" style="width:1%;"></div>
-          </div>
-          <div class="mt-1 flex justify-between text-[11px] font-medium text-[#5f6f82]">
-            <span>Progres vs Hemat</span><span id="kpiProgressPct">1,0%</span>
-          </div>
-        </div>
-
-        <div class="card border-l-4 border-l-[#4a7fb5] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">s/d Lamaran (38 Bln • Feb 2030)</div>
-          <div id="kpiProj38" class="mt-1 text-xl font-extrabold text-[#4a7fb5]">Rp58.400.000</div>
-          <div id="kpiProj39Sub" class="mt-1 text-[11px] text-[#5f6f82]">Inkl. Mar 2030 (39 bln): Rp60.600.000</div>
-        </div>
-
-        <div class="card border-l-4 border-l-[#4d856a] p-4">
-          <div id="kpiDpTitle" class="text-xs font-semibold text-[#5f6f82]">s/d DP Rumah (50 Bln • Feb 2031)</div>
-          <div id="kpiProj50" class="mt-1 text-xl font-extrabold text-[#4d856a]">Rp86.800.000</div>
-          <div id="kpiProj51Sub" class="mt-1 text-[11px] text-[#5f6f82]">Inkl. Mar 2031 (51 bln): Rp89.400.000</div>
-        </div>
-
-        <div class="card border-l-4 border-l-[#c96a82] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">s/d Nikah (55 Bln • Jul 2031)</div>
-          <div id="kpiProj55" class="mt-1 text-xl font-extrabold text-[#c96a82]">Rp100.000.000</div>
-          <div id="kpiProj56Sub" class="mt-1 text-[11px] text-[#5f6f82]">Inkl. Agt 2031 (56 bln): Rp102.800.000</div>
-        </div>
-
-        <div class="card p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">s/d Des 2031 (60 Bln Penuh)</div>
-          <div id="kpiProj60" class="mt-1 text-lg font-extrabold text-[#24303e]">Rp114.000.000</div>
-          <div class="mt-1 text-[11px] text-[#5f6f82]">Full 10 Tahap Roadmap</div>
-        </div>
-
-        <div class="card p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Budget Hemat Aktif</div>
-          <div id="kpiHemat" class="mt-1 text-lg font-extrabold text-[#4d856a]">Rp96.000.000</div>
-          <div id="kpiHematSub" class="mt-1 text-[11px] text-[#5f6f82]">Ideal: Rp129.600.000</div>
-        </div>
-
-        <div class="card p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Selisih Nikah (55 Bln vs Hemat)</div>
-          <div id="kpiGap55" class="mt-1 text-lg font-extrabold text-[#4d856a]">+Rp4.000.000</div>
-          <div id="kpiGap55Sub" class="mt-1 text-[11px] text-[#5f6f82]">Surplus sebelum dana tambahan</div>
-        </div>
-
-        <div class="card p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Rasio Cicilan KPR vs Gaji</div>
-          <div id="kpiKprRatio" class="mt-1 text-lg font-extrabold text-[#c96a82]">32,5%</div>
-          <div id="kpiKprRatioSub" class="mt-1 text-[11px] text-[#5f6f82]">Di atas batas aman 30%</div>
-        </div>
-      </div>
-
-      <!-- RINGKASAN TERPADU: NIKAH + DP RUMAH -->
-      <div class="card border-[#c5dcf1] bg-gradient-to-br from-[#eef5fc] via-white to-[#fdf0f3] p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="integTitle" class="text-base font-extrabold text-[#24303e]">Ringkasan Terpadu: Nikah + DP Rumah (50 Bln s/d Feb 2031)</h2>
-            <p class="text-xs text-[#5f6f82]">Sinkron otomatis dengan opsi rumah, DP, preset Non-DP, dan tanggal target DP di Tab 3.</p>
-          </div>
-          <button onclick="switchTab('rumah')" class="rounded-xl border border-[#c5dcf1] bg-white px-3 py-1.5 text-xs font-bold text-[#4a7fb5] hover:bg-[#eef5fc]">Atur Opsi Rumah →</button>
-        </div>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div class="rounded-xl border border-slate-200 bg-white/90 p-3">
-            <div class="text-[11px] font-semibold text-[#5f6f82]">Opsi Rumah Aktif</div>
-            <div id="integHouseLabel" class="mt-1 text-sm font-extrabold text-[#4a7fb5]">Opsi 1 - Starter • Rp400.000.000</div>
-            <div id="integHouseMeta" class="text-[10px] text-[#5f6f82]">DP 15% + Non-DP 16%</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-white/90 p-3">
-            <div class="text-[11px] font-semibold text-[#5f6f82]">Rata-rata Nikah / Bln</div>
-            <div id="integNikahAvg" class="mt-1 text-sm font-extrabold text-[#c96a82]">Rp1.736.000</div>
-            <div id="integNikahSub" class="text-[10px] text-[#5f6f82]">Dari Rp86.800.000 / 50 bln</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-white/90 p-3">
-            <div class="text-[11px] font-semibold text-[#5f6f82]">Target Nabung Rumah / Bln</div>
-            <div id="integHouseMonthly" class="mt-1 text-sm font-extrabold text-[#4d856a]">Rp2.480.000</div>
-            <div id="integHouseSub" class="text-[10px] text-[#5f6f82]">Dana awal Rp124.000.000 / 50 bln</div>
-          </div>
-          <div class="rounded-xl border border-[#c5dcf1] bg-[#eef5fc]/80 p-3">
-            <div class="text-[11px] font-semibold text-[#4a7fb5]">Total Gabungan / Bln</div>
-            <div id="integTotalMonthly" class="mt-1 text-sm font-extrabold text-[#24303e]">Rp4.216.000</div>
-            <div class="text-[10px] text-[#5f6f82]">Di luar cicilan saat KPR mulai</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-white/90 p-3">
-            <div class="text-[11px] font-semibold text-[#5f6f82]">Porsi Lagsya &amp; Alisya</div>
-            <div id="integSplit" class="mt-1 text-xs font-extrabold text-[#24303e]">L: Rp2.108.000 • A: Rp2.108.000</div>
-            <div class="text-[10px] text-[#5f6f82]">Rasio 50% : 50%</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- GRAFIK SVG AKUMULASI 0–60 BULAN + PARAMETER -->
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div class="card p-5 lg:col-span-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-[#24303e]">Grafik Akumulasi Tabungan Bulanan (0–60 Bln)</h2>
-              <p class="text-xs text-[#5f6f82]">Garis milestone: Lamaran (bln 38), Target DP Rumah (bln 50), Nikah (bln 55).</p>
-            </div>
-            <div class="flex flex-wrap gap-3 text-[11px] font-semibold">
-              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-[#4a7fb5]"></span> Saldo</span>
-              <span class="inline-flex items-center gap-1"><span class="h-0.5 w-3 bg-[#4d856a]"></span> Hemat</span>
-              <span class="inline-flex items-center gap-1"><span class="h-0.5 w-3 bg-[#c96a82]"></span> Ideal</span>
-            </div>
-          </div>
-          <div id="accumChartWrap" class="mt-4 w-full overflow-x-auto"></div>
-        </div>
-
-        <div class="card p-5">
-          <h2 class="text-base font-bold text-[#24303e]">Parameter Nabung &amp; Resto</h2>
-          <p class="text-xs text-[#5f6f82]">Seluruh perubahan otomatis menghitung ulang 6 tab.</p>
-          <div class="mt-3 space-y-3">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Lagsya Awal / Bln</label>
-                <input id="pLagsyaInit" type="number" step="50000" min="0" class="input-ctrl" oninput="updateParam('lagsyaInit', this.value)">
-              </div>
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Alisya Awal / Bln</label>
-                <input id="pAlisyaInit" type="number" step="50000" min="0" class="input-ctrl" oninput="updateParam('alisyaInit', this.value)">
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Naik / 6 Bln (Total)</label>
-                <input id="pStepUp" type="number" step="50000" min="0" class="input-ctrl" oninput="updateParam('stepUp6m', this.value)">
-              </div>
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Bonus / THR Tahunan</label>
-                <input id="pThr" type="number" step="500000" min="0" class="input-ctrl" oninput="updateParam('annualBonus', this.value)">
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Keluarga</label>
-                <input id="pKeluarga" type="number" min="0" step="10" class="input-ctrl" oninput="updateParam('keluargaPax', this.value)">
-              </div>
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Teman</label>
-                <input id="pTeman" type="number" min="0" step="10" class="input-ctrl" oninput="updateParam('temanPax', this.value)">
-              </div>
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Resto/Pax</label>
-                <input id="pRestoPrice" type="number" min="0" step="5000" class="input-ctrl" oninput="updateParam('restoPrice', this.value)">
-              </div>
-            </div>
-            <div class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3]/60 p-3">
-              <div class="flex justify-between text-xs font-bold text-[#c96a82]">
-                <span>Inflasi Tahunan (Opsional)</span>
-                <span id="lblInflation">0,0%/thn</span>
-              </div>
-              <input id="pInflation" type="range" min="0" max="10" step="0.5" class="mt-2 w-full accent-[#c96a82]" oninput="updateParam('inflationPct', this.value)">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROADMAP 10 TAHAP -->
-      <div class="card overflow-hidden">
-        <div class="border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-bold text-[#24303e]">Roadmap 10 Tahap (Jan 2027 – Des 2031)</h2>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="sticky-col text-left">Tahap</th>
-                <th class="text-left">Periode</th>
-                <th class="text-right">Lagsya / Bln</th>
-                <th class="text-right">Alisya / Bln</th>
-                <th class="text-right">Total / Bln</th>
-                <th class="text-right">Total 6 Bln</th>
-                <th class="text-right">Bonus/THR</th>
-                <th class="text-right">Saldo Kumulatif</th>
-                <th class="text-left">Milestone Fase</th>
-              </tr>
-            </thead>
-            <tbody id="roadmapTableBody"></tbody>
-          </table>
+        <div class="kpi kpi-butter">
+          <div class="kpi-emoji">🎯</div>
+          <div class="label">Sisa Menuju Rp96 jt</div>
+          <div class="val" id="kpiGap">Rp96.000.000</div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- TAB 2: OPSI NIKAH & RESTO                             -->
-    <!-- ===================================================== -->
-    <section id="tab-nikah" class="tab-section hidden space-y-5">
-      <div class="card border-[#c5dcf1] bg-[#eef5fc]/70 p-5">
-        <h2 class="text-sm font-extrabold text-[#4a7fb5]">Penjelasan Transparan: Perhitungan Resto Otomatis</h2>
-        <p class="mt-1 text-xs leading-relaxed text-[#24303e]">
-          Nominal restoran otomatis dihitung dari rumus
-          <code class="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#4a7fb5]">(Kuota Keluarga + Kuota Teman) × Harga/Pax × (1 + Pajak/Service%)</code>.
-          Angka awal <strong>Rp120.000/pax</strong> hanyalah <strong>kalkulator/estimasi awal yang bisa diubah</strong>, bukan harga terkunci dari restoran tertentu. Pastikan mengecek PB1 (10%), service charge (5–11%), minimum spend, dan jam sewa sebelum deal dengan resto.
-        </p>
-      </div>
-
-      <div class="card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-[#24303e]">Kontrol Kuota Tamu, Harga Resto, Pajak &amp; KUA Sabtu</h2>
-          <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#f3cdd6] bg-[#fdf0f3] px-3 py-1.5 text-xs font-bold text-[#c96a82]">
-            <input id="nikahKuaToggle" type="checkbox" class="h-4 w-4 accent-[#c96a82]" onchange="toggleKuaSabtu(this.checked)">
-            KUA Sabtu Rp600.000 di Paket Hemat
-          </label>
+    <!-- FORM SETORAN -->
+    <section class="card form-card">
+      <div class="washi-tape tape-butter"></div>
+      <h2 class="section-title">✨ Tambah Setoran Baru</h2>
+      <div class="row">
+        <div class="field">
+          <label>📅 Tanggal</label>
+          <input id="depDate" type="date" />
         </div>
-
-        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-xl border border-[#c5dcf1] bg-[#eef5fc]/50 p-3.5">
-            <div class="flex justify-between text-xs font-bold text-[#4a7fb5]"><span>Keluarga Besar</span><span id="lblKel2">150 Pax</span></div>
-            <input id="rngKel2" type="range" min="0" max="300" step="10" class="mt-2 w-full accent-[#4a7fb5]" oninput="updateParam('keluargaPax', this.value)">
-            <input id="inpKel2" type="number" min="0" step="10" class="input-ctrl mt-2" oninput="updateParam('keluargaPax', this.value)">
-          </div>
-
-          <div class="rounded-xl border border-[#c0dfd0] bg-[#ebf5f0]/50 p-3.5">
-            <div class="flex justify-between text-xs font-bold text-[#4d856a]"><span>Teman Dekat</span><span id="lblTem2">300 Pax</span></div>
-            <input id="rngTem2" type="range" min="0" max="450" step="10" class="mt-2 w-full accent-[#4d856a]" oninput="updateParam('temanPax', this.value)">
-            <input id="inpTem2" type="number" min="0" step="10" class="input-ctrl mt-2" oninput="updateParam('temanPax', this.value)">
-          </div>
-
-          <div class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3]/50 p-3.5">
-            <div class="flex justify-between text-xs font-bold text-[#c96a82]"><span>Harga Resto / Pax</span><span id="lblResto2">Rp120.000</span></div>
-            <input id="rngResto2" type="range" min="50000" max="350000" step="5000" class="mt-2 w-full accent-[#c96a82]" oninput="updateParam('restoPrice', this.value)">
-            <input id="inpResto2" type="number" min="0" step="5000" class="input-ctrl mt-2" oninput="updateParam('restoPrice', this.value)">
-          </div>
-
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div class="flex justify-between text-xs font-bold text-[#24303e]"><span>Pajak &amp; Service %</span><span id="lblTax2">0,0%</span></div>
-            <div class="mt-2 flex flex-wrap gap-1">
-              <button class="chip-btn rounded-lg px-2 py-1 text-[11px]" data-tax="0" onclick="updateParam('taxPct', 0)">0%</button>
-              <button class="chip-btn rounded-lg px-2 py-1 text-[11px]" data-tax="10" onclick="updateParam('taxPct', 10)">10%</button>
-              <button class="chip-btn rounded-lg px-2 py-1 text-[11px]" data-tax="15" onclick="updateParam('taxPct', 15)">15%</button>
-              <button class="chip-btn rounded-lg px-2 py-1 text-[11px]" data-tax="21" onclick="updateParam('taxPct', 21)">21%</button>
-            </div>
-            <input id="inpTax2" type="number" min="0" max="21" step="0.5" class="input-ctrl mt-2" oninput="updateParam('taxPct', this.value)">
-          </div>
-        </div>
-      </div>
-
-      <!-- TABEL 7 SKENARIO -->
-      <div class="card overflow-hidden">
-        <div class="border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-bold text-[#24303e]">Perbandingan 7 Skenario Nikah vs Proyeksi 55 / 56 / 60 Bulan</h2>
-          <p id="nikahNonRestoNote" class="text-xs text-[#5f6f82]">Non-Resto Hemat: Rp42.000.000 | Ideal: Rp75.600.000</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="sticky-col text-left">Skenario</th>
-                <th class="text-right">Biaya Resto</th>
-                <th class="text-right">Non-Resto</th>
-                <th class="text-right">Total (Inflasi)</th>
-                <th class="text-right">vs 55 Bln (Jul 31)</th>
-                <th class="text-right">vs 56 Bln (Agt 31)</th>
-                <th class="text-right">vs 60 Bln (Des 31)</th>
-                <th class="text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="nikahScenarioBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================== -->
-    <!-- TAB 3: OPSI RUMAH & KPR                               -->
-    <!-- ===================================================== -->
-    <section id="tab-rumah" class="tab-section hidden space-y-5">
-      <div class="card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-[#24303e]">Pengaturan Rumah Bekas &amp; Simulasi KPR</h2>
-            <p class="text-xs text-[#5f6f82]">Default sesuai sheet: Opsi 1 (Rp400 jt), DP 15%, Tenor 15 thn, Bunga 8%, Gaji Rp10 jt, Target DP Mar 2031 (50 bln).</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="applyNonDpPreset('standard')" id="btnPresetStd" class="chip-btn rounded-xl px-3 py-1.5 text-[11px]">Standar (Non-DP 8% + Renov 2,5%)</button>
-            <button onclick="applyNonDpPreset('conservative')" id="btnPresetCons" class="chip-btn active rounded-xl px-3 py-1.5 text-[11px]">Konservatif Sheet (Non-DP 16% + Renov 5%)</button>
-          </div>
-        </div>
-
-        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div>
-            <label class="mb-1 block text-xs font-bold text-[#5f6f82]">Opsi Rumah Aktif</label>
-            <select id="hSelectOpt" class="input-ctrl font-bold" onchange="setHouseOption(this.value)">
-              <option value="opsi1">Opsi 1 - Starter (Rp400.000.000)</option>
-              <option value="opsi2">Opsi 2 - Menengah (Rp550.000.000)</option>
-              <option value="opsi3">Opsi 3 - Menengah Atas (Rp650.000.000)</option>
-              <option value="opsi4">Opsi 4 - Target Awal (Rp800.000.000)</option>
-            </select>
-
-            <div class="mt-3">
-              <label class="mb-1 block text-xs font-bold text-[#5f6f82]">Target Tanggal DP Rumah</label>
-              <input id="hTargetDate" type="date" class="input-ctrl" onchange="setHouseDate(this.value)">
-              <div class="mt-1.5 flex flex-wrap gap-1.5">
-                <button class="chip-btn rounded-lg px-2 py-1 text-[10px]" data-dpdur="50" onclick="setDpIncludeMonth(false)">50 Bln (s/d Feb 2031)</button>
-                <button class="chip-btn rounded-lg px-2 py-1 text-[10px]" data-dpdur="51" onclick="setDpIncludeMonth(true)">51 Bln (Inkl. Mar 2031)</button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-bold text-[#5f6f82]">DP Aktif (%) &amp; Tenor</label>
-            <div class="flex flex-wrap gap-1.5">
-              <button class="chip-btn rounded-lg px-3 py-1.5 text-xs" data-dp="10" onclick="setHouseParam('dpPct', 10)">10%</button>
-              <button class="chip-btn rounded-lg px-3 py-1.5 text-xs" data-dp="15" onclick="setHouseParam('dpPct', 15)">15%</button>
-              <button class="chip-btn rounded-lg px-3 py-1.5 text-xs" data-dp="20" onclick="setHouseParam('dpPct', 20)">20%</button>
-              <input id="hDpInput" type="number" min="1" max="80" step="1" class="input-ctrl w-20" oninput="setHouseParam('dpPct', this.value)">
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-[#5f6f82]">Tenor:</span>
-              <button class="chip-btn rounded-lg px-2.5 py-1 text-xs" data-tenor="10" onclick="setHouseParam('tenorYears', 10)">10 Thn</button>
-              <button class="chip-btn rounded-lg px-2.5 py-1 text-xs" data-tenor="15" onclick="setHouseParam('tenorYears', 15)">15 Thn</button>
-              <button class="chip-btn rounded-lg px-2.5 py-1 text-xs" data-tenor="20" onclick="setHouseParam('tenorYears', 20)">20 Thn</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-bold text-[#5f6f82]">Estimasi Penghasilan Gabungan / Bln (Rp)</label>
-            <input id="hSalary" type="number" step="500000" min="0" class="input-ctrl" oninput="setHouseParam('salary', this.value)">
-            <div id="hHealthBox" class="mt-2.5 rounded-xl border p-3 text-xs leading-relaxed"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-4 lg:grid-cols-8">
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">BPHTB (%)</label><input id="hBphtb" type="number" step="0.25" min="0" class="input-ctrl" oninput="setHouseParam('bphtbPct', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Notaris (%)</label><input id="hNotaris" type="number" step="0.25" min="0" class="input-ctrl" oninput="setHouseParam('notarisPct', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Provisi (%)</label><input id="hProvisi" type="number" step="0.25" min="0" class="input-ctrl" oninput="setHouseParam('provisiPct', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Asuransi (%)</label><input id="hAsuransi" type="number" step="0.25" min="0" class="input-ctrl" oninput="setHouseParam('asuransiPct', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Renov (%)</label><input id="hRenov" type="number" step="0.25" min="0" class="input-ctrl" oninput="setHouseParam('renovPct', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Fixed 3th (%)</label><input id="hRateFix" type="number" step="0.1" min="0" class="input-ctrl" oninput="setHouseParam('rateFixed', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Moderat (%)</label><input id="hRateMod" type="number" step="0.1" min="0" class="input-ctrl" oninput="setHouseParam('rateMod', this.value)"></div>
-          <div><label class="text-[10px] font-bold text-[#5f6f82]">Floating (%)</label><input id="hRateFlt" type="number" step="0.1" min="0" class="input-ctrl" oninput="setHouseParam('rateFloat', this.value)"></div>
-        </div>
-      </div>
-
-      <!-- GRAFIK SVG CICILAN VS BATAS AMAN 30% -->
-      <div class="card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-[#24303e]">Grafik Cicilan Bulanan (@8%) vs Batas Aman 30% Gaji</h2>
-            <p class="text-xs text-[#5f6f82]">Membandingkan 4 opsi rumah (DP 15%, Tenor 15 &amp; 20 Thn) terhadap 30% penghasilan gabungan.</p>
-          </div>
-          <div id="hSafeLimitLabel" class="rounded-full bg-[#ebf5f0] px-3 py-1 text-xs font-bold text-[#4d856a]">Batas 30%: Rp3.000.000/bln</div>
-        </div>
-        <div id="kprChartWrap" class="mt-4 w-full overflow-x-auto"></div>
-      </div>
-
-      <!-- TABEL PERBANDINGAN 4 OPSI X DP 10% & 15% -->
-      <div class="card overflow-hidden">
-        <div class="border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-bold text-[#24303e]">Perbandingan 4 Opsi Harga Rumah Bekas (DP 10% &amp; 15%)</h2>
-          <p class="text-xs text-[#5f6f82]">Cicilan <strong>Floating 10%</strong> dihitung akurat menggunakan sisa pokok aktual setelah <strong>36 bulan</strong> (bunga fixed 5%).</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="sticky-col text-left">Opsi Rumah</th>
-                <th class="text-center">DP</th>
-                <th class="text-right">Non-DP</th>
-                <th class="text-right">Renovasi</th>
-                <th class="text-right">Total Dana Awal</th>
-                <th class="text-right">Nabung/Bln</th>
-                <th class="text-right">Gabungan/Bln</th>
-                <th class="text-right">15 Thn (Fix / Mod / Flt)</th>
-                <th class="text-right">20 Thn (Fix / Mod / Flt)</th>
-                <th class="text-right">Gaji Min 30%</th>
-              </tr>
-            </thead>
-            <tbody id="houseCompareBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================== -->
-    <!-- TAB 4: CHECKLIST KEBUTUHAN                            -->
-    <!-- ===================================================== -->
-    <section id="tab-checklist" class="tab-section hidden space-y-5">
-      <div class="card p-5">
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 class="text-base font-bold text-[#24303e]">Checklist Kebutuhan (17 Item Exact Google Sheets)</h2>
-            <p class="text-xs text-[#5f6f82]">Item berstatus <strong>Skip / Gak Jadi</strong> otomatis dikecualikan dari subtotal.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <select id="chkFilterCat" class="input-ctrl w-auto" onchange="renderChecklist()">
-              <option value="ALL">Semua Kategori</option>
-              <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
-              <option value="Mahar & Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
-              <option value="Akad KUA & Resto (2031)">Akad KUA &amp; Resto (2031)</option>
-              <option value="Dana Cadangan & Awal RT">Dana Cadangan &amp; Awal RT</option>
-            </select>
-            <select id="chkFilterStatus" class="input-ctrl w-auto" onchange="renderChecklist()">
-              <option value="ALL">Semua Status</option>
-              <option value="Belum">Belum</option>
-              <option value="Cicil / DP">Cicil / DP</option>
-              <option value="Aman / Lunas">Aman / Lunas</option>
-              <option value="Skip / Gak Jadi">Skip / Gak Jadi</option>
-            </select>
-          </div>
-        </div>
-
-        <details class="mt-4 rounded-xl border border-[#c5dcf1] bg-[#eef5fc]/50 p-3">
-          <summary class="cursor-pointer text-xs font-bold text-[#4a7fb5]">+ Tambah Item Baru</summary>
-          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
-            <select id="newChkCat" class="input-ctrl">
-              <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
-              <option value="Mahar & Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
-              <option value="Akad KUA & Resto (2031)">Akad KUA &amp; Resto (2031)</option>
-              <option value="Dana Cadangan & Awal RT">Dana Cadangan &amp; Awal RT</option>
-            </select>
-            <input id="newChkName" type="text" placeholder="Nama item" class="input-ctrl">
-            <select id="newChkPrio" class="input-ctrl">
-              <option value="Wajib Banget">Wajib Banget</option>
-              <option value="Bisa Disesuaikan">Bisa Disesuaikan</option>
-            </select>
-            <input id="newChkHemat" type="number" min="0" step="100000" placeholder="Hemat (Rp)" class="input-ctrl">
-            <input id="newChkIdeal" type="number" min="0" step="100000" placeholder="Ideal (Rp)" class="input-ctrl">
-            <button onclick="addChecklistItem()" class="rounded-xl bg-[#4a7fb5] px-4 py-2 text-xs font-bold text-white hover:opacity-90">Tambah</button>
-          </div>
-        </details>
-      </div>
-
-      <div id="chkSubtotalsGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
-
-      <div class="card overflow-hidden">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-left">Kategori</th>
-                <th class="text-left">Item Kebutuhan</th>
-                <th class="text-left">Prioritas</th>
-                <th class="text-right">Hemat (Rp)</th>
-                <th class="text-right">Ideal (Rp)</th>
-                <th class="text-right">Realisasi (Rp)</th>
-                <th class="text-left">Status</th>
-                <th class="text-left">Catatan</th>
-                <th class="text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="checklistTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================== -->
-    <!-- TAB 5: TRACKER NABUNG                                 -->
-    <!-- ===================================================== -->
-    <section id="tab-tracker" class="tab-section hidden space-y-5">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card border-l-4 border-l-[#4a7fb5] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Total Terkumpul</div>
-          <div id="trkTotal" class="mt-1 text-xl font-extrabold text-[#4a7fb5]">Rp1.000.000</div>
-        </div>
-        <div class="card border-l-4 border-l-[#4d856a] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Setoran Lagsya</div>
-          <div id="trkLagsya" class="mt-1 text-xl font-extrabold text-[#4d856a]">Rp500.000</div>
-        </div>
-        <div class="card border-l-4 border-l-[#c96a82] p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Setoran Alisya</div>
-          <div id="trkAlisya" class="mt-1 text-xl font-extrabold text-[#c96a82]">Rp500.000</div>
-        </div>
-        <div class="card border-l-4 border-l-slate-400 p-4">
-          <div class="text-xs font-semibold text-[#5f6f82]">Barengan / Bonus</div>
-          <div id="trkBonus" class="mt-1 text-xl font-extrabold text-slate-700">Rp0</div>
-        </div>
-      </div>
-
-      <div id="trkAllocGrid" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
-
-      <div class="card p-5">
-        <h2 class="mb-3 text-base font-bold text-[#24303e]">Catat Setoran Baru</h2>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
-          <input id="trkDate" type="date" class="input-ctrl" value="2027-02-02">
-          <select id="trkWho" class="input-ctrl">
-            <option value="Lagsya">Lagsya</option>
-            <option value="Alisya">Alisya</option>
-            <option value="Barengan / Bonus">Barengan / Bonus</option>
+        <div class="field">
+          <label>🫶 Siapa yang nabung?</label>
+          <select id="depPerson">
+            <option value="Lagsya">👨🏻 Lagsya</option>
+            <option value="Alisya">👩🏻 Alisya</option>
+            <option value="Barengan/Bonus">✨ Barengan / Bonus</option>
           </select>
-          <select id="trkAlloc" class="input-ctrl">
-            <option value="Celengan Utama (Bebas / Umum)">Celengan Utama (Bebas / Umum)</option>
-            <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
-            <option value="Mahar & Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
-            <option value="Akad KUA & Resto (2031)">Akad KUA &amp; Resto (2031)</option>
-            <option value="Dana Cadangan & Awal RT">Dana Cadangan &amp; Awal RT</option>
-            <option value="Tabungan Rumah & KPR (DP & Biaya Awal)">Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)</option>
+        </div>
+        <div class="field">
+          <label>💸 Nominal (Rp)</label>
+          <input id="depAmount" type="number" min="1" placeholder="Contoh: 500000" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>🫙 Pos Tabungan</label>
+          <select id="depPos">
+            <option value="Celengan Utama">🫙 Celengan Utama</option>
+            <option value="Tabungan Rumah & KPR">🏠 Tabungan Rumah & KPR</option>
+            <option value="Lamaran di Rumah">💍 Lamaran di Rumah</option>
+            <option value="Akad KUA & Resto">💒 Akad KUA & Resto</option>
           </select>
-          <input id="trkAmount" type="number" min="1000" step="50000" placeholder="Nominal (Rp)" class="input-ctrl">
-          <input id="trkNote" type="text" placeholder="Catatan singkat" class="input-ctrl">
-          <button onclick="addDeposit()" class="rounded-xl bg-[#4a7fb5] px-4 py-2 text-xs font-bold text-white hover:opacity-90">+ Tambah</button>
         </div>
-      </div>
-
-      <div class="card overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
-          <span class="text-sm font-bold text-[#24303e]">Riwayat Setoran</span>
-          <div class="flex flex-wrap gap-2">
-            <select id="trkFilterWho" class="input-ctrl w-auto" onchange="renderTracker()">
-              <option value="ALL">Semua Penyetor</option>
-              <option value="Lagsya">Lagsya</option>
-              <option value="Alisya">Alisya</option>
-              <option value="Barengan / Bonus">Barengan / Bonus</option>
-            </select>
-            <select id="trkFilterAlloc" class="input-ctrl w-auto" onchange="renderTracker()">
-              <option value="ALL">Semua Alokasi</option>
-              <option value="Celengan Utama (Bebas / Umum)">Celengan Utama (Bebas / Umum)</option>
-              <option value="Lamaran di Rumah (2030)">Lamaran di Rumah (2030)</option>
-              <option value="Mahar & Seserahan Nikah">Mahar &amp; Seserahan Nikah</option>
-              <option value="Akad KUA & Resto (2031)">Akad KUA &amp; Resto (2031)</option>
-              <option value="Dana Cadangan & Awal RT">Dana Cadangan &amp; Awal RT</option>
-              <option value="Tabungan Rumah & KPR (DP & Biaya Awal)">Tabungan Rumah &amp; KPR (DP &amp; Biaya Awal)</option>
-            </select>
-          </div>
+        <div class="field">
+          <label>📝 Catatan Manis</label>
+          <input id="depNote" type="text" placeholder="Misal: Setoran rutin bulan ini" />
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-left">Tanggal</th>
-                <th class="text-left">Periode</th>
-                <th class="text-left">Penyetor</th>
-                <th class="text-left">Alokasi Pos</th>
-                <th class="text-right">Nominal</th>
-                <th class="text-right">Saldo Kumulatif</th>
-                <th class="text-left">Catatan</th>
-                <th class="text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="trackerTableBody"></tbody>
-          </table>
+        <div class="field field-btn">
+          <button class="btn-choco" onclick="addDeposit()">💾 Simpan ke Sheet</button>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- TAB 6: AI & REFERENSI NYATA                           -->
-    <!-- ===================================================== -->
-    <section id="tab-ai" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap gap-2">
-        <button class="sub-pill active rounded-xl px-4 py-2 text-xs font-bold" data-aisub="assistant" onclick="switchAiSub('assistant')">A. Asisten AI (Offline + Gemini Opsional)</button>
-        <button class="sub-pill rounded-xl px-4 py-2 text-xs font-bold" data-aisub="search" onclick="switchAiSub('search')">B. Pencarian Referensi Nyata (Live Links)</button>
-        <button class="sub-pill rounded-xl px-4 py-2 text-xs font-bold" data-aisub="bookmarks" onclick="switchAiSub('bookmarks')">C. Bookmark Referensi Nyata (<span id="refBadgeCount">0</span>)</button>
-      </div>
-
-      <!-- SUB A: ASISTEN AI -->
-      <div id="ai-sub-assistant" class="ai-sub space-y-4">
-        <details class="card p-4">
-          <summary class="cursor-pointer text-xs font-extrabold text-[#4a7fb5]">⚙️ Pengaturan Gemini API Opsional (Disimpan Lokal di Browser Ini)</summary>
-          <div class="mt-3 space-y-3">
-            <div class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3] p-3 text-xs text-[#24303e]">
-              <strong>Privasi &amp; Keamanan:</strong> Jangan hardcode API key ke GitHub Public. Key yang Anda tempel di sini hanya disimpan di <code>localStorage</code> perangkat ini.
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div class="sm:col-span-2">
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Gemini API Key (Opsional)</label>
-                <input id="aiApiKeyInput" type="password" class="input-ctrl" placeholder="AIza...">
-              </div>
-              <div>
-                <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Model</label>
-                <input id="aiModelInput" type="text" class="input-ctrl" value="gemini-2.5-flash">
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#24303e]">
-                <input id="aiGroundingToggle" type="checkbox" checked class="h-4 w-4 accent-[#4d856a]" onchange="saveAiSettings()">
-                Aktifkan Google Search Grounding (online)
-              </label>
-              <div class="flex gap-2">
-                <button onclick="saveAiApiKey()" class="rounded-xl bg-[#4d856a] px-3 py-1.5 text-xs font-bold text-white">Simpan Key</button>
-                <button onclick="clearAiApiKey()" class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3] px-3 py-1.5 text-xs font-bold text-[#c96a82]">Hapus Key</button>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <div class="card p-4">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#24303e]">Prompt Cepat (Analisis Pintar Offline &amp; Online)</h3>
-            <button onclick="clearAiChat()" class="rounded-xl border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-600">Bersihkan Chat</button>
-          </div>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            <button onclick="sendAiPrompt('Audit surplus/defisit 16 Mar 2030 → Mar 2031 → 2 Agt 2031 berdasarkan angka live kami.')" class="rounded-xl border border-[#c5dcf1] bg-[#eef5fc]/60 px-3 py-2 text-left text-xs font-bold text-[#24303e] hover:bg-[#eef5fc]">1. Audit Jadwal 3 Fase</button>
-            <button onclick="sendAiPrompt('Solusi rasio cicilan KPR vs gaji kami (patokan aman ≤30%) dan bandingkan tenor 15 vs 20 tahun.')" class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3]/60 px-3 py-2 text-left text-xs font-bold text-[#24303e] hover:bg-[#fdf0f3]">2. Solusi Rasio KPR &amp; Tenor</button>
-            <button onclick="sendAiPrompt('Bandingkan preset biaya Non-DP 8% + Renov 2,5% vs Konservatif 16% + Renov 5%.')" class="rounded-xl border border-[#c0dfd0] bg-[#ebf5f0]/60 px-3 py-2 text-left text-xs font-bold text-[#24303e] hover:bg-[#ebf5f0]">3. Bandingkan Non-DP 8% vs 16%</button>
-          </div>
-        </div>
-
-        <div class="card p-4">
-          <div id="aiChatBox" class="max-h-[400px] space-y-3 overflow-y-auto pr-1">
-            <div class="ai-msg-bot rounded-2xl p-4 text-xs leading-relaxed text-[#24303e]">
-              Halo Lagsya &amp; Alisya! Mode <strong>Analisis Pintar Offline</strong> langsung aktif tanpa API key. Klik prompt cepat di atas atau masukkan pertanyaan Anda di bawah.
-            </div>
-          </div>
-          <div class="mt-3 flex gap-2">
-            <input id="aiUserInput" type="text" class="input-ctrl" placeholder="Tanya soal jadwal, KPR, THR, resto, atau OLX..." onkeydown="if(event.key==='Enter') sendAiFromInput()">
-            <button onclick="sendAiFromInput()" class="rounded-xl bg-[#4a7fb5] px-5 py-2 text-xs font-bold text-white hover:opacity-90">Kirim</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SUB B: LIVE LINKS -->
-      <div id="ai-sub-search" class="ai-sub hidden space-y-4">
-        <div class="card p-5">
-          <h2 class="text-base font-bold text-[#24303e]">Generator Tautan Pencarian Nyata (Live Links)</h2>
-          <p class="mt-1 text-xs text-[#5f6f82]">Seluruh tombol membuka halaman pencarian asli sesuai opsi harga rumah &amp; wilayah yang Anda pilih (zero data fiktif).</p>
-          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Wilayah / Kota Target</label>
-              <input id="refCity" type="text" class="input-ctrl" placeholder="cth: Bekasi, Depok, Cibubur" oninput="updateRefCity(this.value)">
-              <div class="mt-1.5 flex flex-wrap gap-1">
-                <button class="chip-btn rounded px-1.5 py-0.5 text-[10px]" onclick="updateRefCity('Jakarta')">Jakarta</button>
-                <button class="chip-btn rounded px-1.5 py-0.5 text-[10px]" onclick="updateRefCity('Depok')">Depok</button>
-                <button class="chip-btn rounded px-1.5 py-0.5 text-[10px]" onclick="updateRefCity('Bekasi')">Bekasi</button>
-                <button class="chip-btn rounded px-1.5 py-0.5 text-[10px]" onclick="updateRefCity('Tangerang')">Tangerang</button>
-                <button class="chip-btn rounded px-1.5 py-0.5 text-[10px]" onclick="updateRefCity('Bogor')">Bogor</button>
-              </div>
-            </div>
-            <div>
-              <label class="mb-1 block text-[11px] font-bold text-[#5f6f82]">Rentang Harga OLX</label>
-              <select id="refOlxRange" class="input-ctrl" onchange="updateRefOlxRange(this.value)">
-                <option value="0-400">≤ Rp400 Jt (Starter)</option>
-                <option value="400-550">Rp400 – 550 Jt (Menengah)</option>
-                <option value="550-650">Rp550 – 650 Jt (Menengah Atas)</option>
-                <option value="650-800">Rp650 – 800 Jt (Target Awal)</option>
-              </select>
-            </div>
-            <div class="flex items-end">
-              <button onclick="syncOlxRangeToActive()" class="w-full rounded-xl border border-[#c5dcf1] bg-[#eef5fc] px-3 py-2 text-xs font-bold text-[#4a7fb5]">Sinkronkan dgn Opsi Rumah Aktif</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div class="card p-5">
-            <h3 class="text-sm font-extrabold text-[#4a7fb5]">🏠 Pencarian Rumah Bekas (OLX &amp; Properti)</h3>
-            <div id="liveHouseLinks" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
-          </div>
-          <div class="card p-5">
-            <h3 class="text-sm font-extrabold text-[#c96a82]">💍 Lamaran, Nikah, KUA &amp; BPHTB</h3>
-            <div id="liveWeddingLinks" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SUB C: BOOKMARKS -->
-      <div id="ai-sub-bookmarks" class="ai-sub hidden space-y-4">
-        <div class="card p-5">
-          <h2 class="text-base font-bold text-[#24303e]">Bookmark Referensi Nyata</h2>
-          <p class="text-xs text-[#5f6f82]">Simpan link asli temuan Anda dan bandingkan langsung selisih harganya dengan budget di aplikasi.</p>
-          <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <select id="bmCat" class="input-ctrl">
-              <option value="Rumah OLX">Rumah OLX</option>
-              <option value="Resto">Resto</option>
-              <option value="Cincin">Cincin</option>
-              <option value="Vendor">Vendor</option>
-              <option value="KUA">KUA</option>
-            </select>
-            <input id="bmName" type="text" placeholder="Nama listing / vendor" class="input-ctrl">
-            <input id="bmUrl" type="url" placeholder="https://..." class="input-ctrl">
-            <input id="bmPrice" type="number" min="0" step="50000" placeholder="Harga Estimasi (Rp)" class="input-ctrl">
-            <input id="bmNote" type="text" placeholder="Catatan singkat" class="input-ctrl sm:col-span-2 lg:col-span-3">
-            <button onclick="addBookmark()" class="rounded-xl bg-[#4d856a] px-4 py-2 text-xs font-bold text-white hover:opacity-90">+ Simpan</button>
-          </div>
-        </div>
-
-        <div class="card overflow-hidden">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="text-left">Kategori</th>
-                  <th class="text-left">Nama &amp; Tautan</th>
-                  <th class="text-right">Harga Estimasi</th>
-                  <th class="text-right">Selisih vs Budget</th>
-                  <th class="text-left">Catatan</th>
-                  <th class="text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="bookmarkTableBody"></tbody>
-            </table>
-          </div>
-        </div>
+    <!-- TABEL RIWAYAT -->
+    <section class="card">
+      <h2 class="section-title">📖 Buku Catatan Setoran</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Penyetor</th>
+              <th>Pos</th>
+              <th>Catatan</th>
+              <th class="right">Nominal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="depositRows">
+            <tr>
+              <td colspan="6" class="empty-row">Masukkan PIN lalu klik <b>Muat & Sinkronkan</b> ya 🌷</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-  </main>
+    <footer class="footer-note">
+      Dibuat penuh cinta untuk Lagsya & Alisya 🎀
+    </footer>
+
+  </div>
 
   <script>
-    const STORAGE_KEY = 'tabungan_lagsya_alisya_v3';
+    // Tempel Web app URL dari Apps Script baru kamu di sini:
+    const API_URL = 'GANTI_DENGAN_URL_WEB_APP_BARU';
+    const TARGET_NIKAH = 96000000;
 
-    const HOUSE_OPTIONS = [
-      { id: 'opsi1', label: 'Opsi 1 - Starter', price: 400000000, range: '0-400' },
-      { id: 'opsi2', label: 'Opsi 2 - Menengah', price: 550000000, range: '400-550' },
-      { id: 'opsi3', label: 'Opsi 3 - Menengah Atas', price: 650000000, range: '550-650' },
-      { id: 'opsi4', label: 'Opsi 4 - Target Awal', price: 800000000, range: '650-800' }
-    ];
+    document.getElementById('depDate').value = new Date().toISOString().slice(0, 10);
 
-    const CHECKLIST_CATEGORIES = [
-      'Lamaran di Rumah (2030)',
-      'Mahar & Seserahan Nikah',
-      'Akad KUA & Resto (2031)',
-      'Dana Cadangan & Awal RT'
-    ];
-
-    const ALLOC_POS = [
-      'Celengan Utama (Bebas / Umum)',
-      'Lamaran di Rumah (2030)',
-      'Mahar & Seserahan Nikah',
-      'Akad KUA & Resto (2031)',
-      'Dana Cadangan & Awal RT',
-      'Tabungan Rumah & KPR (DP & Biaya Awal)'
-    ];
-
-    function getDefaultState() {
-      return {
-        params: {
-          lagsyaInit: 500000,
-          alisyaInit: 500000,
-          stepUp6m: 200000,
-          annualBonus: 0,
-          keluargaPax: 150,
-          temanPax: 300,
-          restoPrice: 120000,
-          taxPct: 0,
-          inflationPct: 0,
-          includeKuaSabtuHemat: false
-        },
-        house: {
-          selectedOptionId: 'opsi1',
-          dpPct: 15,
-          tenorYears: 15,
-          rateFixed: 5.0,
-          rateMod: 8.0,
-          rateFloat: 10.0,
-          bphtbPct: 8.0,
-          notarisPct: 3.0,
-          provisiPct: 2.5,
-          asuransiPct: 2.5,
-          renovPct: 5.0,
-          salary: 10000000,
-          targetDpDate: '2031-03-01',
-          includeDpMonth: false
-        },
-        checklist: [
-          { id: 1, category: 'Lamaran di Rumah (2030)', name: 'Cincin Lamaran', priority: 'Wajib Banget', hemat: 3000000, ideal: 5000000, paid: 0, status: 'Belum', note: 'Cincin emas / berlian simpel' },
-          { id: 2, category: 'Lamaran di Rumah (2030)', name: 'Seserahan Esensial Lamaran', priority: 'Wajib Banget', hemat: 2000000, ideal: 3500000, paid: 0, status: 'Belum', note: 'Kebutuhan dasar & buah' },
-          { id: 3, category: 'Lamaran di Rumah (2030)', name: 'Konsumsi Keluarga Lamaran', priority: 'Wajib Banget', hemat: 2500000, ideal: 4000000, paid: 0, status: 'Belum', note: 'Catering / masak rumahan' },
-          { id: 4, category: 'Lamaran di Rumah (2030)', name: 'Dekorasi Simpel Rumah', priority: 'Bisa Disesuaikan', hemat: 1000000, ideal: 2000000, paid: 0, status: 'Belum', note: 'Backdrop minimalis di rumah' },
-          { id: 5, category: 'Lamaran di Rumah (2030)', name: 'MUA & Dokumentasi Lamaran', priority: 'Bisa Disesuaikan', hemat: 1500000, ideal: 2500000, paid: 0, status: 'Belum', note: 'Makeup & foto momen lamaran' },
-          { id: 6, category: 'Mahar & Seserahan Nikah', name: 'Mahar (Logam Mulia / Tunai)', priority: 'Wajib Banget', hemat: 5000000, ideal: 10000000, paid: 0, status: 'Belum', note: 'Sesuai kesepakatan keluarga' },
-          { id: 7, category: 'Mahar & Seserahan Nikah', name: 'Paket Seserahan Nikah & Hias Box', priority: 'Wajib Banget', hemat: 3000000, ideal: 5000000, paid: 0, status: 'Belum', note: 'Isian & jasa hias box akrilik' },
-          { id: 8, category: 'Akad KUA & Resto (2031)', name: 'Administrasi KUA', priority: 'Wajib Banget', hemat: 0, ideal: 600000, paid: 0, status: 'Belum', note: '2 Agt 2031 = Sabtu, Rp600rb luar jam kerja/akhir pekan', isKua: true },
-          { id: 9, category: 'Akad KUA & Resto (2031)', name: 'Konsumsi Resto Keluarga', priority: 'Wajib Banget', hemat: 18000000, ideal: 18000000, paid: 0, status: 'Belum', note: 'Otomatis: kuotaKeluarga × hargaPax', autoType: 'keluarga' },
-          { id: 10, category: 'Akad KUA & Resto (2031)', name: 'Konsumsi Resto Teman Dekat', priority: 'Bisa Disesuaikan', hemat: 36000000, ideal: 36000000, paid: 0, status: 'Belum', note: 'Otomatis: kuotaTeman × hargaPax', autoType: 'teman' },
-          { id: 11, category: 'Akad KUA & Resto (2031)', name: 'Cincin Nikah Sepasang', priority: 'Wajib Banget', hemat: 4000000, ideal: 7000000, paid: 0, status: 'Belum', note: 'Emas / palladium / platinum' },
-          { id: 12, category: 'Akad KUA & Resto (2031)', name: 'MUA & Busana Pengantin', priority: 'Wajib Banget', hemat: 4500000, ideal: 7500000, paid: 0, status: 'Belum', note: 'Tema Biru - Hijau - Pink' },
-          { id: 13, category: 'Akad KUA & Resto (2031)', name: 'Dekorasi Backdrop & Meja Resto', priority: 'Bisa Disesuaikan', hemat: 3000000, ideal: 5500000, paid: 0, status: 'Belum', note: 'Tema Biru - Hijau - Pink' },
-          { id: 14, category: 'Akad KUA & Resto (2031)', name: 'Foto & Video Akad + Resto', priority: 'Wajib Banget', hemat: 3500000, ideal: 6000000, paid: 0, status: 'Belum', note: 'Dokumentasi full day' },
-          { id: 15, category: 'Akad KUA & Resto (2031)', name: 'Undangan Digital & Souvenir', priority: 'Bisa Disesuaikan', hemat: 1000000, ideal: 2000000, paid: 0, status: 'Belum', note: 'Website undangan & souvenir tamu' },
-          { id: 16, category: 'Dana Cadangan & Awal RT', name: 'Dana Tak Terduga Acara', priority: 'Wajib Banget', hemat: 3000000, ideal: 5000000, paid: 0, status: 'Belum', note: 'Buffer biaya mendadak' },
-          { id: 17, category: 'Dana Cadangan & Awal RT', name: 'Tabungan Awal Pasca-Nikah', priority: 'Bisa Disesuaikan', hemat: 5000000, ideal: 10000000, paid: 0, status: 'Belum', note: 'Bekal awal rumah tangga' }
-        ],
-        tracker: [
-          { id: 1, date: '2027-01-02', monthLabel: 'Januari 2027', who: 'Lagsya', alloc: 'Celengan Utama (Bebas / Umum)', amount: 500000, note: 'Setoran awal Januari' },
-          { id: 2, date: '2027-01-02', monthLabel: 'Januari 2027', who: 'Alisya', alloc: 'Celengan Utama (Bebas / Umum)', amount: 500000, note: 'Setoran awal Januari' }
-        ],
-        refFilter: {
-          city: 'Bekasi',
-          olxRange: '0-400'
-        },
-        bookmarks: [],
-        aiConfig: {
-          userApiKey: '',
-          model: 'gemini-2.5-flash',
-          useGrounding: true
-        }
-      };
+    function rp(n) {
+      return 'Rp' + Number(n || 0).toLocaleString('id-ID');
     }
 
-    let state = loadState();
-    let confirmCallback = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const p = JSON.parse(raw);
-        return { ...getDefaultState(), ...p };
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    const fmtRp = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
-    function formatRp(val, sign = false) {
-      const n = Math.round(Number(val) || 0);
-      const s = fmtRp.format(Math.abs(n));
-      if (n < 0) return `−Rp${s}`;
-      if (sign && n > 0) return `+Rp${s}`;
-      return `Rp${s}`;
-    }
-    function formatPct(val, dec = 1) {
-      return `${(Number(val) || 0).toFixed(dec).replace('.', ',')}%`;
-    }
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-    function getMonthLabel(dateStr) {
-      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const d = new Date(dateStr + 'T00:00:00');
-      if (isNaN(d.getTime())) return dateStr;
-      return `${months[d.getMonth()]} ${d.getFullYear()}`;
-    }
-
-    function showToast(msg, isErr = false) {
-      const el = document.getElementById('toastBox');
+    function setStatus(msg, isError) {
+      const el = document.getElementById('statusText');
       el.textContent = msg;
-      el.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl ${isErr ? 'bg-[#c96a82]' : 'bg-[#4d856a]'}`;
-      el.classList.remove('hidden');
-      clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => el.classList.add('hidden'), 2800);
+      el.className = 'status-pill ' + (isError ? 'is-error' : 'is-ok');
     }
 
-    function openConfirmModal(title, msg, onOk) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = msg;
-      confirmCallback = onOk;
-      document.getElementById('confirmModal').classList.remove('hidden');
-      document.getElementById('confirmModal').classList.add('flex');
-    }
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      document.getElementById('confirmModal').classList.remove('flex');
-      confirmCallback = null;
-    }
-    document.getElementById('confirmOkBtn').onclick = () => {
-      if (confirmCallback) confirmCallback();
-      closeConfirmModal();
-    };
-
-    /* ================= FINANCE & MONTHS MATH ================= */
-    function calcPMT(P, annualRatePct, years) {
-      const n = Math.max(1, Math.round(years * 12));
-      const r = (Number(annualRatePct) || 0) / 100 / 12;
-      if (r === 0) return P / n;
-      const f = Math.pow(1 + r, n);
-      return (P * r * f) / (f - 1);
-    }
-    function calcRemainingAfterMonths(P, annualRatePct, years, months) {
-      const n = Math.max(1, Math.round(years * 12));
-      const m = Math.min(n, Math.max(0, Math.round(months)));
-      const r = (Number(annualRatePct) || 0) / 100 / 12;
-      if (r === 0) return Math.max(0, P * (1 - m / n));
-      const pmt = calcPMT(P, annualRatePct, years);
-      const f = Math.pow(1 + r, m);
-      return Math.max(0, P * f - pmt * ((f - 1) / r));
-    }
-
-    function getActiveHouseOption() {
-      return HOUSE_OPTIONS.find(o => o.id === state.house.selectedOptionId) || HOUSE_OPTIONS[0];
-    }
-
-    function getDpMonths() {
-      const d = new Date((state.house.targetDpDate || '2031-03-01') + 'T00:00:00');
-      if (isNaN(d.getTime())) return state.house.includeDpMonth ? 51 : 50;
-      const fullMonths = Math.max(1, (d.getFullYear() - 2027) * 12 + d.getMonth());
-      return Math.min(60, state.house.includeDpMonth ? fullMonths + 1 : fullMonths);
-    }
-
-    function getMonthlySeries() {
-      const arr = [0];
-      let cum = 0;
-      const bonusPerMonth = (Number(state.params.annualBonus) || 0) / 12;
-      for (let m = 1; m <= 60; m++) {
-        const stageIdx = Math.floor((m - 1) / 6);
-        const addEach = (stageIdx * (Number(state.params.stepUp6m) || 0)) / 2;
-        const lBln = (Number(state.params.lagsyaInit) || 0) + addEach;
-        const aBln = (Number(state.params.alisyaInit) || 0) + addEach;
-        cum += lBln + aBln + bonusPerMonth;
-        arr.push(Math.round(cum));
+    async function callApi(payload) {
+      if (!API_URL || API_URL.includes('GANTI_DENGAN')) {
+        throw new Error('Isi API_URL di index.html dengan URL Web App Apps Script terlebih dahulu.');
       }
-      return arr;
-    }
-
-    function computeRoadmap() {
-      const periods = [
-        { s: 1, p: 'Jan–Jun 2027', m: 'Mulai nabung' },
-        { s: 2, p: 'Jul–Des 2027', m: '' },
-        { s: 3, p: 'Jan–Jun 2028', m: '' },
-        { s: 4, p: 'Jul–Des 2028', m: '' },
-        { s: 5, p: 'Jan–Jun 2029', m: '' },
-        { s: 6, p: 'Jul–Des 2029', m: '' },
-        { s: 7, p: 'Jan–Jun 2030', m: '💍 Lamaran: 16 Mar 2030' },
-        { s: 8, p: 'Jul–Des 2030', m: '' },
-        { s: 9, p: 'Jan–Jun 2031', m: '🏠 Target DP: Mar 2031' },
-        { s: 10, p: 'Jul–Des 2031', m: '💒 Nikah: 2 Agt 2031' }
-      ];
-      let cum = 0;
-      const bonus6m = (Number(state.params.annualBonus) || 0) / 2;
-      return periods.map((item, idx) => {
-        const addEach = (idx * (Number(state.params.stepUp6m) || 0)) / 2;
-        const lBln = (Number(state.params.lagsyaInit) || 0) + addEach;
-        const aBln = (Number(state.params.alisyaInit) || 0) + addEach;
-        const tBln = lBln + aBln;
-        const t6m = tBln * 6;
-        cum += t6m + bonus6m;
-        return { ...item, lBln, aBln, tBln, t6m, bonus6m, cum };
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan.');
+      return json.data;
     }
 
-    function syncChecklistDynamic() {
-      const taxMult = 1 + (Number(state.params.taxPct) || 0) / 100;
-      const kelCost = Math.round(state.params.keluargaPax * state.params.restoPrice * taxMult);
-      const temCost = Math.round(state.params.temanPax * state.params.restoPrice * taxMult);
-      state.checklist.forEach(i => {
-        if (i.autoType === 'keluarga') { i.hemat = kelCost; i.ideal = kelCost; }
-        if (i.autoType === 'teman') { i.hemat = temCost; i.ideal = temCost; }
-        if (i.isKua) { i.hemat = state.params.includeKuaSabtuHemat ? 600000 : 0; }
-      });
-    }
+    function render(data) {
+      const list = data.deposits || [];
+      let total = 0, lagsya = 0, alisya = 0;
 
-    function computeBudgets() {
-      syncChecklistDynamic();
-      const infMult = Math.pow(1 + (Number(state.params.inflationPct) || 0) / 100, 4.5);
-      let hemat = 0, ideal = 0, paid = 0, nonRestoH = 0, nonRestoI = 0;
-      state.checklist.forEach(i => {
-        if (i.status === 'Skip / Gak Jadi') return;
-        hemat += Number(i.hemat) || 0;
-        ideal += Number(i.ideal) || 0;
-        paid += Number(i.paid) || 0;
-        if (!i.autoType) { nonRestoH += Number(i.hemat) || 0; nonRestoI += Number(i.ideal) || 0; }
-      });
-      return {
-        hemat, ideal, paid,
-        hematInf: Math.round(hemat * infMult),
-        idealInf: Math.round(ideal * infMult),
-        nonRestoH, nonRestoI, infMult
-      };
-    }
-
-    /* ================= LIVE COUNTDOWN ================= */
-    function formatCountdown(targetIso) {
-      const now = new Date();
-      const target = new Date(targetIso);
-      const diff = target - now;
-      if (diff <= 0) return 'Sudah Tiba / Terlewat';
-      const days = Math.floor(diff / 86400000);
-      const hrs = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const yrs = Math.floor(days / 365);
-      const remD = days % 365;
-      return `${yrs > 0 ? yrs + ' thn ' : ''}${remD} hr ${hrs} jam ${mins} mnt lagi`;
-    }
-    function tickCountdowns() {
-      document.getElementById('cdLamaran').textContent = formatCountdown('2030-03-16T09:00:00+07:00');
-      document.getElementById('cdDp').textContent = formatCountdown((state.house.targetDpDate || '2031-03-01') + 'T09:00:00+07:00');
-      document.getElementById('cdNikah').textContent = formatCountdown('2031-08-02T08:00:00+07:00');
-    }
-
-    /* ================= TABS & ACTIONS ================= */
-    function switchTab(id) {
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById(`tab-${id}`).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-      renderAll();
-    }
-    function switchAiSub(id) {
-      document.querySelectorAll('.ai-sub').forEach(s => s.classList.add('hidden'));
-      document.getElementById(`ai-sub-${id}`).classList.remove('hidden');
-      document.querySelectorAll('[data-aisub]').forEach(b => b.classList.toggle('active', b.dataset.aisub === id));
-    }
-
-    function updateParam(key, val) {
-      state.params[key] = Math.max(0, Number(val) || 0);
-      saveState(); renderAll();
-    }
-    function toggleKuaSabtu(checked) {
-      state.params.includeKuaSabtuHemat = Boolean(checked);
-      saveState(); renderAll();
-    }
-    function setHouseOption(id) {
-      state.house.selectedOptionId = id;
-      saveState(); renderAll();
-    }
-    function setHouseParam(key, val) {
-      state.house[key] = Math.max(0, Number(val) || 0);
-      saveState(); renderAll();
-    }
-    function setHouseDate(val) {
-      state.house.targetDpDate = val || '2031-03-01';
-      saveState(); renderAll();
-    }
-    function setDpIncludeMonth(flag) {
-      state.house.includeDpMonth = Boolean(flag);
-      saveState(); renderAll();
-    }
-    function applyNonDpPreset(mode) {
-      if (mode === 'standard') {
-        state.house.bphtbPct = 4.0;
-        state.house.notarisPct = 1.5;
-        state.house.provisiPct = 1.25;
-        state.house.asuransiPct = 1.25;
-        state.house.renovPct = 2.5;
-        showToast('Preset Standar aktif (Non-DP 8% + Renov 2,5%)');
+      const tbody = document.getElementById('depositRows');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Belum ada setoran di tab Tracker_Setoran_App. Yuk isi yang pertama! 🌱</td></tr>';
       } else {
-        state.house.bphtbPct = 8.0;
-        state.house.notarisPct = 3.0;
-        state.house.provisiPct = 2.5;
-        state.house.asuransiPct = 2.5;
-        state.house.renovPct = 5.0;
-        showToast('Preset Konservatif Sheet aktif (Non-DP 16% + Renov 5%)');
-      }
-      saveState(); renderAll();
-    }
-
-    /* ================= RENDER TAB 1 ================= */
-    function renderDashboard(series, rm, bg, totalSaved) {
-      const dpM = getDpMonths();
-      const p38 = series[38], p39 = series[39], pDp = series[dpM], pDpPlus = series[Math.min(60, dpM + 1)];
-      const p55 = series[55], p56 = series[56], p60 = series[60];
-      const pct = bg.hematInf > 0 ? Math.min(100, (totalSaved / bg.hematInf) * 100) : 0;
-
-      document.getElementById('dashKuaToggle').checked = Boolean(state.params.includeKuaSabtuHemat);
-      document.getElementById('cdDpMonthsBadge').textContent = `${dpM} Bln`;
-      document.getElementById('cdDpDateLabel').textContent = getMonthLabel(state.house.targetDpDate || '2031-03-01');
-
-      document.getElementById('kpiSaldo').textContent = formatRp(totalSaved);
-      document.getElementById('kpiProgressBar').style.width = `${Math.max(1, pct)}%`;
-      document.getElementById('kpiProgressPct').textContent = formatPct(pct, 1);
-
-      document.getElementById('kpiProj38').textContent = formatRp(p38);
-      document.getElementById('kpiProj39Sub').textContent = `Inkl. Mar 2030 (39 bln): ${formatRp(p39)}`;
-      document.getElementById('kpiDpTitle').textContent = `s/d DP Rumah (${dpM} Bln)`;
-      document.getElementById('kpiProj50').textContent = formatRp(pDp);
-      document.getElementById('kpiProj51Sub').textContent = dpM < 60 ? `Inkl. bln ke-${dpM + 1}: ${formatRp(pDpPlus)}` : 'Maks. 60 bulan';
-      document.getElementById('kpiProj55').textContent = formatRp(p55);
-      document.getElementById('kpiProj56Sub').textContent = `Inkl. Agt 2031 (56 bln): ${formatRp(p56)}`;
-      document.getElementById('kpiProj60').textContent = formatRp(p60);
-      document.getElementById('kpiHemat').textContent = formatRp(bg.hematInf);
-      document.getElementById('kpiHematSub').textContent = `Ideal: ${formatRp(bg.idealInf)}`;
-
-      const gap55 = p55 - bg.hematInf;
-      document.getElementById('kpiGap55').textContent = formatRp(gap55, true);
-      document.getElementById('kpiGap55').className = `mt-1 text-lg font-extrabold ${gap55 >= 0 ? 'text-[#4d856a]' : 'text-[#c96a82]'}`;
-      document.getElementById('kpiGap55Sub').textContent = gap55 >= 0 ? 'Surplus sebelum dana tambahan' : 'Perlu THR / sesuaikan kuota';
-
-      // Ringkasan Terpadu
-      const hOpt = getActiveHouseOption();
-      const nonDpPct = state.house.bphtbPct + state.house.notarisPct + state.house.provisiPct + state.house.asuransiPct;
-      const danaAwal = hOpt.price * ((state.house.dpPct + nonDpPct) / 100);
-      const housePerBln = danaAwal / dpM;
-      const nikahAvg = pDp / dpM;
-      const combBln = housePerBln + nikahAvg;
-
-      const pk = hOpt.price * (1 - state.house.dpPct / 100);
-      const pmtMod = calcPMT(pk, state.house.rateMod, state.house.tenorYears);
-      if (state.house.salary > 0) {
-        const r = (pmtMod / state.house.salary) * 100;
-        document.getElementById('kpiKprRatio').textContent = formatPct(r, 1);
-        document.getElementById('kpiKprRatio').className = `mt-1 text-lg font-extrabold ${r <= 30 ? 'text-[#4d856a]' : 'text-[#c96a82]'}`;
-        document.getElementById('kpiKprRatioSub').textContent = r <= 30 ? 'Aman (≤30%)' : 'Di atas batas aman 30%';
-      } else {
-        document.getElementById('kpiKprRatio').textContent = '-';
-        document.getElementById('kpiKprRatioSub').textContent = 'Isi gaji di Tab 3';
+        tbody.innerHTML = list.map(d => {
+          const nom = Number(d.nominal || 0);
+          total += nom;
+          if (d.penyetor === 'Lagsya') lagsya += nom;
+          if (d.penyetor === 'Alisya') alisya += nom;
+          const cls = d.penyetor === 'Lagsya' ? 'lagsya' : (d.penyetor === 'Alisya' ? 'alisya' : 'bareng');
+          const emo = d.penyetor === 'Lagsya' ? '👨🏻' : (d.penyetor === 'Alisya' ? '👩🏻' : '✨');
+          return `
+            <tr>
+              <td>${d.tanggal || '-'}</td>
+              <td><span class="pill ${cls}">${emo} ${d.penyetor}</span></td>
+              <td>${d.pos || '-'}</td>
+              <td>${d.catatan || '-'}</td>
+              <td class="right"><b class="amt">${rp(nom)}</b></td>
+              <td class="right"><button class="btn-del" onclick="removeDeposit('${d.id}')">🗑️</button></td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      document.getElementById('integTitle').textContent = `Ringkasan Terpadu: Nikah + DP Rumah (${dpM} Bln)`;
-      document.getElementById('integHouseLabel').textContent = `${hOpt.label} • ${formatRp(hOpt.price)}`;
-      document.getElementById('integHouseMeta').textContent = `DP ${state.house.dpPct}% + Non-DP ${formatPct(nonDpPct, 1)}`;
-      document.getElementById('integNikahAvg').textContent = formatRp(nikahAvg);
-      document.getElementById('integNikahSub').textContent = `Dari ${formatRp(pDp)} / ${dpM} bln`;
-      document.getElementById('integHouseMonthly').textContent = formatRp(housePerBln);
-      document.getElementById('integHouseSub').textContent = `Dana awal ${formatRp(danaAwal)} / ${dpM} bln`;
-      document.getElementById('integTotalMonthly').textContent = formatRp(combBln);
-      document.getElementById('integSplit').textContent = `L: ${formatRp(combBln / 2)} • A: ${formatRp(combBln / 2)}`;
+      document.getElementById('kpiTotal').textContent = rp(total);
+      document.getElementById('kpiLagsya').textContent = rp(lagsya);
+      document.getElementById('kpiAlisya').textContent = rp(alisya);
+      document.getElementById('kpiGap').textContent = rp(Math.max(0, TARGET_NIKAH - total));
 
-      // Sync param inputs
-      document.getElementById('pLagsyaInit').value = state.params.lagsyaInit;
-      document.getElementById('pAlisyaInit').value = state.params.alisyaInit;
-      document.getElementById('pStepUp').value = state.params.stepUp6m;
-      document.getElementById('pThr').value = state.params.annualBonus;
-      document.getElementById('pKeluarga').value = state.params.keluargaPax;
-      document.getElementById('pTeman').value = state.params.temanPax;
-      document.getElementById('pRestoPrice').value = state.params.restoPrice;
-      document.getElementById('pInflation').value = state.params.inflationPct;
-      document.getElementById('lblInflation').textContent = `${formatPct(state.params.inflationPct, 1)}/thn`;
+      // Update progress bar
+      const pct = Math.min(100, Math.round((total / TARGET_NIKAH) * 100));
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = Math.max(pct, 2) + '%';
+      const note = document.getElementById('progressNote');
+      if (pct >= 100) note.textContent = 'Yeay!! Target Rp96 jt sudah tercapai 🎉💍';
+      else if (pct >= 50) note.textContent = 'Sudah lewat setengah jalan, semangat terus berdua! 🌷✨';
+      else if (pct > 0) note.textContent = 'Langkah awal yang manis! Terus konsisten ya 💕';
+      else note.textContent = 'Yuk mulai nabung bareng, sedikit-sedikit jadi bukit! 🌱';
 
-      document.getElementById('roadmapTableBody').innerHTML = rm.map(r => `
-        <tr class="${(r.s === 7 || r.s === 9 || r.s === 10) ? 'row-highlight' : ''}">
-          <td class="sticky-col font-bold">Tahap ${r.s}</td>
-          <td>${r.p}</td>
-          <td class="text-right">${formatRp(r.lBln)}</td>
-          <td class="text-right">${formatRp(r.aBln)}</td>
-          <td class="text-right font-bold text-[#4a7fb5]">${formatRp(r.tBln)}</td>
-          <td class="text-right">${formatRp(r.t6m)}</td>
-          <td class="text-right text-slate-500">${formatRp(r.bonus6m)}</td>
-          <td class="text-right font-extrabold text-[#4d856a]">${formatRp(r.cum)}</td>
-          <td>${r.m ? `<span class="rounded-full bg-[#fdf0f3] px-2 py-0.5 text-[10px] font-bold text-[#c96a82]">${r.m}</span>` : ''}</td>
-        </tr>
-      `).join('');
-
-      // SVG Line Chart Akumulasi 0–60 bulan
-      const W = 720, H = 240, pL = 56, pR = 20, pT = 22, pB = 30;
-      const pW = W - pL - pR, pH = H - pT - pB;
-      const maxY = Math.max(p60, bg.idealInf, bg.hematInf, 1000000) * 1.1;
-      const xOf = m => pL + (m / 60) * pW;
-      const yOf = v => pT + pH - (v / maxY) * pH;
-      const pts = series.map((v, m) => `${xOf(m).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
-      const areaPts = `${xOf(0)},${pT + pH} ${pts} ${xOf(60)},${pT + pH}`;
-
-      const vLine = (m, lbl, col) => `
-        <line x1="${xOf(m).toFixed(1)}" y1="${pT}" x2="${xOf(m).toFixed(1)}" y2="${pT + pH}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <text x="${xOf(m).toFixed(1)}" y="${pT - 6}" text-anchor="middle" font-size="9" font-weight="700" fill="${col}">${lbl}</text>`;
-
-      document.getElementById('accumChartWrap').innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[520px] h-auto">
-          <line x1="${pL}" y1="${pT + pH}" x2="${W - pR}" y2="${pT + pH}" stroke="#cfd9e3"/>
-          <polygon points="${areaPts}" fill="rgba(74,127,181,0.12)"/>
-          <polyline fill="none" stroke="#4a7fb5" stroke-width="2.6" points="${pts}"/>
-          <line x1="${pL}" y1="${yOf(bg.hematInf).toFixed(1)}" x2="${W - pR}" y2="${yOf(bg.hematInf).toFixed(1)}" stroke="#4d856a" stroke-width="1.8" stroke-dasharray="5,4"/>
-          <line x1="${pL}" y1="${yOf(bg.idealInf).toFixed(1)}" x2="${W - pR}" y2="${yOf(bg.idealInf).toFixed(1)}" stroke="#c96a82" stroke-width="1.8" stroke-dasharray="5,4"/>
-          ${vLine(38, 'Lamaran (38)', '#4a7fb5')}
-          ${vLine(dpM, `DP (${dpM})`, '#4d856a')}
-          ${vLine(55, 'Nikah (55)', '#c96a82')}
-          <text x="${pL}" y="${H - 10}" font-size="9" fill="#5f6f82">Bln 0</text>
-          <text x="${xOf(30)}" y="${H - 10}" text-anchor="middle" font-size="9" fill="#5f6f82">Bln 30</text>
-          <text x="${xOf(60)}" y="${H - 10}" text-anchor="end" font-size="9" fill="#5f6f82">Bln 60 (Des 2031)</text>
-        </svg>`;
+      setStatus(`Tersinkron ke: ${data.spreadsheetTitle} (${list.length} catatan) ✨`, false);
     }
 
-    /* ================= RENDER TAB 2 ================= */
-    function renderNikah(series, bg) {
-      document.getElementById('nikahKuaToggle').checked = Boolean(state.params.includeKuaSabtuHemat);
-      document.getElementById('lblKel2').textContent = `${state.params.keluargaPax} Pax`;
-      document.getElementById('rngKel2').value = Math.min(300, state.params.keluargaPax);
-      document.getElementById('inpKel2').value = state.params.keluargaPax;
-      document.getElementById('lblTem2').textContent = `${state.params.temanPax} Pax`;
-      document.getElementById('rngTem2').value = Math.min(450, state.params.temanPax);
-      document.getElementById('inpTem2').value = state.params.temanPax;
-      document.getElementById('lblResto2').textContent = formatRp(state.params.restoPrice);
-      document.getElementById('rngResto2').value = Math.min(350000, state.params.restoPrice);
-      document.getElementById('inpResto2').value = state.params.restoPrice;
-      document.getElementById('lblTax2').textContent = formatPct(state.params.taxPct, 1);
-      document.getElementById('inpTax2').value = state.params.taxPct;
-      document.querySelectorAll('[data-tax]').forEach(b => b.classList.toggle('active', Number(b.dataset.tax) === Number(state.params.taxPct)));
-
-      document.getElementById('nikahNonRestoNote').textContent = `Non-Resto Hemat: ${formatRp(bg.nonRestoH)} | Ideal: ${formatRp(bg.nonRestoI)}`;
-      const taxMult = 1 + state.params.taxPct / 100;
-      const p55 = series[55], p56 = series[56], p60 = series[60];
-      const baseNonRestoH = 42000000;
-      const baseNonRestoI = 75600000;
-
-      const scenarios = [
-        { name: '200 Pax (Hemat)', kel: 100, tem: 100, nr: baseNonRestoH },
-        { name: '300 Pax (Hemat)', kel: 150, tem: 150, nr: baseNonRestoH },
-        { name: '450 Pax (Hemat – Aktif)', kel: 150, tem: 300, nr: baseNonRestoH },
-        { name: '450 Pax (Hemat + KUA Sabtu)', kel: 150, tem: 300, nr: baseNonRestoH + 600000 },
-        { name: '500 Pax (Hemat + KUA Sabtu)', kel: 150, tem: 350, nr: baseNonRestoH + 600000 },
-        { name: '300 Pax (Ideal)', kel: 150, tem: 150, nr: baseNonRestoI },
-        { name: '450 Pax (Ideal)', kel: 150, tem: 300, nr: baseNonRestoI }
-      ];
-
-      document.getElementById('nikahScenarioBody').innerHTML = scenarios.map(s => {
-        const resto = Math.round((s.kel + s.tem) * state.params.restoPrice * taxMult);
-        const totInf = Math.round((resto + s.nr) * bg.infMult);
-        const d55 = p55 - totInf, d56 = p56 - totInf, d60 = p60 - totInf;
-        const badge = v => `<span class="font-bold ${v >= 0 ? 'text-[#4d856a]' : 'text-[#c96a82]'}">${formatRp(v, true)}</span>`;
-        return `
-          <tr class="${s.name.includes('Aktif') ? 'row-highlight' : ''}">
-            <td class="sticky-col font-bold">${s.name}</td>
-            <td class="text-right">${formatRp(resto)}</td>
-            <td class="text-right">${formatRp(s.nr)}</td>
-            <td class="text-right font-bold">${formatRp(totInf)}</td>
-            <td class="text-right">${badge(d55)}</td>
-            <td class="text-right">${badge(d56)}</td>
-            <td class="text-right">${badge(d60)}</td>
-            <td class="text-center"><button onclick="updateParam('keluargaPax', ${s.kel}); updateParam('temanPax', ${s.tem}); showToast('Kuota diterapkan: ${s.kel + s.tem} Pax')" class="rounded-lg border border-[#c5dcf1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#4a7fb5]">Pakai</button></td>
-          </tr>`;
-      }).join('');
-    }
-
-    /* ================= RENDER TAB 3 ================= */
-    function renderHouse(series) {
-      const h = state.house;
-      const dpM = getDpMonths();
-      const activeOpt = getActiveHouseOption();
-      const nonDpPct = h.bphtbPct + h.notarisPct + h.provisiPct + h.asuransiPct;
-      const nikahAvg = series[dpM] / dpM;
-
-      document.getElementById('hSelectOpt').value = h.selectedOptionId;
-      document.getElementById('hTargetDate').value = h.targetDpDate || '2031-03-01';
-      document.getElementById('hDpInput').value = h.dpPct;
-      document.getElementById('hSalary').value = h.salary;
-      document.getElementById('hBphtb').value = h.bphtbPct;
-      document.getElementById('hNotaris').value = h.notarisPct;
-      document.getElementById('hProvisi').value = h.provisiPct;
-      document.getElementById('hAsuransi').value = h.asuransiPct;
-      document.getElementById('hRenov').value = h.renovPct;
-      document.getElementById('hRateFix').value = h.rateFixed;
-      document.getElementById('hRateMod').value = h.rateMod;
-      document.getElementById('hRateFlt').value = h.rateFloat;
-      document.querySelectorAll('[data-dp]').forEach(b => b.classList.toggle('active', Number(b.dataset.dp) === Number(h.dpPct)));
-      document.querySelectorAll('[data-tenor]').forEach(b => b.classList.toggle('active', Number(b.dataset.tenor) === Number(h.tenorYears)));
-      document.querySelectorAll('[data-dpdur]').forEach(b => b.classList.toggle('active', (b.dataset.dpdur === '50' && !h.includeDpMonth) || (b.dataset.dpdur === '51' && h.includeDpMonth)));
-
-      const isStd = Math.abs(nonDpPct - 8) < 0.01 && Math.abs(h.renovPct - 2.5) < 0.01;
-      const isCons = Math.abs(nonDpPct - 16) < 0.01 && Math.abs(h.renovPct - 5) < 0.01;
-      document.getElementById('btnPresetStd').classList.toggle('active', isStd);
-      document.getElementById('btnPresetCons').classList.toggle('active', isCons);
-
-      const pkActive = activeOpt.price * (1 - h.dpPct / 100);
-      const pmt15 = calcPMT(pkActive, h.rateMod, h.tenorYears);
-      const pmt20 = calcPMT(pkActive, h.rateMod, 20);
-      const healthBox = document.getElementById('hHealthBox');
-      if (h.salary > 0) {
-        const r = (pmt15 / h.salary) * 100;
-        const r20 = (pmt20 / h.salary) * 100;
-        const minGaji = pmt15 / 0.3;
-        const safe = r <= 30;
-        healthBox.className = `mt-2.5 rounded-xl border p-3 text-xs leading-relaxed ${safe ? 'border-[#c0dfd0] bg-[#ebf5f0] text-[#24303e]' : 'border-[#f3cdd6] bg-[#fdf0f3] text-[#24303e]'}`;
-        healthBox.innerHTML = safe
-          ? `<strong class="text-[#4d856a]">✅ Aman (${formatPct(r, 1)} ≤ 30%)</strong><br>Cicilan ${formatRp(pmt15)}/bln.`
-          : `<strong class="text-[#c96a82]">⚠️ Melewati 30% (${formatPct(r, 1)})</strong><br>Cicilan: <b>${formatRp(pmt15)}/bln</b>. Gaji minimal aman 30%: <b>${formatRp(minGaji)}</b> — atau geser ke <b>Tenor 20 Thn</b> (<b>${formatRp(pmt20)}/bln</b> → <b>${formatPct(r20, 1)}</b>).`;
-        document.getElementById('hSafeLimitLabel').textContent = `Batas 30%: ${formatRp(h.salary * 0.3)}/bln`;
-      } else {
-        healthBox.className = 'mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-[#5f6f82]';
-        healthBox.innerHTML = `Isi estimasi penghasilan gabungan untuk melihat indikator kesehatan KPR.`;
-        document.getElementById('hSafeLimitLabel').textContent = 'Batas 30%: -';
-      }
-
-      // Tabel 4 Opsi x DP 10% & 15%
-      const rows = [];
-      HOUSE_OPTIONS.forEach(o => {
-        [10, 15].forEach(dp => {
-          const nonDp = o.price * (nonDpPct / 100);
-          const renov = o.price * (h.renovPct / 100);
-          const danaAwal = o.price * (dp / 100) + nonDp;
-          const nabRumah = danaAwal / dpM;
-          const gab = nabRumah + nikahAvg;
-          const pk = o.price * (1 - dp / 100);
-          const f15 = calcPMT(pk, h.rateFixed, 15), m15 = calcPMT(pk, h.rateMod, 15);
-          const fl15 = calcPMT(calcRemainingAfterMonths(pk, h.rateFixed, 15, 36), h.rateFloat, 12);
-          const f20 = calcPMT(pk, h.rateFixed, 20), m20 = calcPMT(pk, h.rateMod, 20);
-          const fl20 = calcPMT(calcRemainingAfterMonths(pk, h.rateFixed, 20, 36), h.rateFloat, 17);
-          const isHl = o.id === h.selectedOptionId && Number(h.dpPct) === dp;
-          rows.push(`
-            <tr class="${isHl ? 'row-highlight' : ''}">
-              <td class="sticky-col font-bold">${o.label}</td>
-              <td class="text-center">${dp}%</td>
-              <td class="text-right">${formatRp(nonDp)}</td>
-              <td class="text-right">${formatRp(renov)}</td>
-              <td class="text-right font-bold">${formatRp(danaAwal)}</td>
-              <td class="text-right">${formatRp(nabRumah)}</td>
-              <td class="text-right font-bold text-[#4a7fb5]">${formatRp(gab)}</td>
-              <td class="text-right text-[11px]">${formatRp(f15)} / ${formatRp(m15)} / ${formatRp(fl15)}</td>
-              <td class="text-right text-[11px]">${formatRp(f20)} / ${formatRp(m20)} / ${formatRp(fl20)}</td>
-              <td class="text-right font-semibold">${formatRp(m15 / 0.3)}</td>
-            </tr>`);
-        });
-      });
-      document.getElementById('houseCompareBody').innerHTML = rows.join('');
-
-      // SVG Bar Chart Cicilan vs 30% Gaji
-      const W = 700, H = 220, pL = 58, pR = 20, pT = 22, pB = 34;
-      const pW = W - pL - pR, pH = H - pT - pB;
-      const limit30 = h.salary * 0.3;
-      const chartData = HOUSE_OPTIONS.map(o => {
-        const pk = o.price * 0.85;
-        return { lbl: o.label.split(' - ')[1], c15: calcPMT(pk, h.rateMod, 15), c20: calcPMT(pk, h.rateMod, 20) };
-      });
-      const maxY = Math.max(limit30, ...chartData.map(d => d.c15)) * 1.15;
-      const yOf = v => pT + pH - (v / maxY) * pH;
-      const gap = pW / chartData.length, bw = 28;
-      const bars = chartData.map((d, i) => {
-        const cx = pL + i * gap + gap / 2;
-        const y15 = yOf(d.c15), y20 = yOf(d.c20);
-        return `
-          <rect x="${(cx - bw - 3).toFixed(1)}" y="${y15.toFixed(1)}" width="${bw}" height="${Math.max(2, pT + pH - y15).toFixed(1)}" rx="4" fill="#c96a82"/>
-          <rect x="${(cx + 3).toFixed(1)}" y="${y20.toFixed(1)}" width="${bw}" height="${Math.max(2, pT + pH - y20).toFixed(1)}" rx="4" fill="#4a7fb5"/>
-          <text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#24303e">${d.lbl}</text>`;
-      }).join('');
-      document.getElementById('kprChartWrap').innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[480px] h-auto">
-          <line x1="${pL}" y1="${pT + pH}" x2="${W - pR}" y2="${pT + pH}" stroke="#cfd9e3"/>
-          ${bars}
-          ${limit30 > 0 ? `<line x1="${pL}" y1="${yOf(limit30).toFixed(1)}" x2="${W - pR}" y2="${yOf(limit30).toFixed(1)}" stroke="#4d856a" stroke-width="2" stroke-dasharray="5,4"/>
-          <text x="${pL + 4}" y="${Math.max(12, yOf(limit30) - 5).toFixed(1)}" font-size="9" font-weight="700" fill="#4d856a">Batas 30% (${formatRp(limit30)})</text>` : ''}
-        </svg>`;
-    }
-
-    /* ================= RENDER TAB 4 ================= */
-    function renderChecklist() {
-      syncChecklistDynamic();
-      document.getElementById('chkSubtotalsGrid').innerHTML = CHECKLIST_CATEGORIES.map(cat => {
-        const items = state.checklist.filter(i => i.category === cat && i.status !== 'Skip / Gak Jadi');
-        const col = cat.includes('Lamaran') || cat.includes('Mahar') ? 'border-t-[#4a7fb5]' : cat.includes('Akad') ? 'border-t-[#4d856a]' : 'border-t-[#c96a82]';
-        return `<div class="card border-t-4 ${col} p-3.5">
-          <div class="text-xs font-extrabold">${cat}</div>
-          <div class="mt-1.5 space-y-0.5 text-[11px]">
-            <div class="flex justify-between"><span>Hemat:</span><strong class="text-[#4d856a]">${formatRp(items.reduce((a, b) => a + b.hemat, 0))}</strong></div>
-            <div class="flex justify-between"><span>Ideal:</span><strong class="text-[#c96a82]">${formatRp(items.reduce((a, b) => a + b.ideal, 0))}</strong></div>
-          </div>
-        </div>`;
-      }).join('');
-
-      const fC = document.getElementById('chkFilterCat').value;
-      const fS = document.getElementById('chkFilterStatus').value;
-      const rows = state.checklist.filter(i => (fC === 'ALL' || i.category === fC) && (fS === 'ALL' || i.status === fS));
-      document.getElementById('checklistTableBody').innerHTML = rows.map(i => {
-        const isAuto = Boolean(i.autoType);
-        const isSkip = i.status === 'Skip / Gak Jadi';
-        return `<tr class="${isSkip ? 'opacity-50 line-through' : ''}">
-          <td class="text-xs text-[#5f6f82]">${escapeHtml(i.category)}</td>
-          <td class="min-w-[160px] font-bold">${escapeHtml(i.name)} ${isAuto ? `<span class="rounded bg-[#eef5fc] px-1.5 py-0.5 text-[9px] font-bold text-[#4a7fb5]">AUTO</span>` : ''}</td>
-          <td class="text-xs">${escapeHtml(i.priority)}</td>
-          <td class="text-right">${isAuto ? `<span class="font-bold text-[#4a7fb5]">${formatRp(i.hemat)}</span>` : `<input type="number" min="0" step="100000" value="${i.hemat}" class="input-ctrl w-28 py-1 text-right text-xs" onchange="editChk(${i.id}, 'hemat', this.value)">`}</td>
-          <td class="text-right">${isAuto ? `<span class="font-bold text-[#4a7fb5]">${formatRp(i.ideal)}</span>` : `<input type="number" min="0" step="100000" value="${i.ideal}" class="input-ctrl w-28 py-1 text-right text-xs" onchange="editChk(${i.id}, 'ideal', this.value)">`}</td>
-          <td class="text-right"><input type="number" min="0" step="100000" value="${i.paid}" class="input-ctrl w-24 py-1 text-right text-xs" onchange="editChk(${i.id}, 'paid', this.value)"></td>
-          <td><select class="input-ctrl py-1 text-xs" onchange="editChk(${i.id}, 'status', this.value)">${['Belum', 'Cicil / DP', 'Aman / Lunas', 'Skip / Gak Jadi'].map(s => `<option ${i.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-          <td class="min-w-[160px]"><input type="text" value="${escapeHtml(i.note)}" class="input-ctrl py-1 text-xs" onchange="editChk(${i.id}, 'note', this.value)"></td>
-          <td class="text-center">${isAuto ? '-' : `<button onclick="delChk(${i.id})" class="rounded-lg bg-[#fdf0f3] px-2 py-1 text-xs font-bold text-[#c96a82]">Hapus</button>`}</td>
-        </tr>`;
-      }).join('');
-    }
-    function editChk(id, f, v) {
-      const it = state.checklist.find(i => i.id === id);
-      if (!it) return;
-      it[f] = ['hemat', 'ideal', 'paid'].includes(f) ? Math.max(0, Number(v) || 0) : v;
-      saveState(); renderAll();
-    }
-    function addChecklistItem() {
-      const name = document.getElementById('newChkName').value.trim();
-      if (!name) return showToast('Nama item wajib diisi', true);
-      state.checklist.push({
-        id: Date.now(),
-        category: document.getElementById('newChkCat').value,
-        name, priority: document.getElementById('newChkPrio').value,
-        hemat: Math.max(0, Number(document.getElementById('newChkHemat').value) || 0),
-        ideal: Math.max(0, Number(document.getElementById('newChkIdeal').value) || 0),
-        paid: 0, status: 'Belum', note: 'Item baru'
-      });
-      document.getElementById('newChkName').value = '';
-      saveState(); renderAll(); showToast('Item ditambahkan');
-    }
-    function delChk(id) {
-      state.checklist = state.checklist.filter(i => i.id !== id);
-      saveState(); renderAll();
-    }
-
-    /* ================= RENDER TAB 5 ================= */
-    function renderTracker() {
-      const sorted = [...state.tracker].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-      let tot = 0, sL = 0, sA = 0, sB = 0;
-      const allocMap = {};
-      ALLOC_POS.forEach(p => { allocMap[p] = 0; });
-      sorted.forEach(t => {
-        const amt = Number(t.amount) || 0;
-        tot += amt;
-        if (t.who === 'Lagsya') sL += amt; else if (t.who === 'Alisya') sA += amt; else sB += amt;
-        allocMap[t.alloc] = (allocMap[t.alloc] || 0) + amt;
-      });
-      document.getElementById('trkTotal').textContent = formatRp(tot);
-      document.getElementById('trkLagsya').textContent = formatRp(sL);
-      document.getElementById('trkAlisya').textContent = formatRp(sA);
-      document.getElementById('trkBonus').textContent = formatRp(sB);
-
-      document.getElementById('trkAllocGrid').innerHTML = ALLOC_POS.map(p => `
-        <div class="card flex items-center justify-between px-4 py-2.5">
-          <span class="text-xs text-[#5f6f82]">${p}</span>
-          <span class="text-xs font-extrabold text-[#4a7fb5]">${formatRp(allocMap[p] || 0)}</span>
-        </div>`).join('');
-
-      let run = 0;
-      const withCum = sorted.map(t => { run += Number(t.amount) || 0; return { ...t, cum: run }; });
-      const fW = document.getElementById('trkFilterWho').value;
-      const fA = document.getElementById('trkFilterAlloc').value;
-      const fil = withCum.filter(t => (fW === 'ALL' || t.who === fW) && (fA === 'ALL' || t.alloc === fA));
-      document.getElementById('trackerTableBody').innerHTML = fil.map(t => `
-        <tr>
-          <td class="whitespace-nowrap">${escapeHtml(t.date)}</td>
-          <td class="whitespace-nowrap text-xs">${escapeHtml(t.monthLabel || getMonthLabel(t.date))}</td>
-          <td class="font-bold">${escapeHtml(t.who)}</td>
-          <td class="text-xs">${escapeHtml(t.alloc)}</td>
-          <td class="text-right font-bold text-[#4d856a]">${formatRp(t.amount)}</td>
-          <td class="text-right font-bold text-[#4a7fb5]">${formatRp(t.cum)}</td>
-          <td class="text-xs">${escapeHtml(t.note)}</td>
-          <td class="text-center"><button onclick="delDeposit(${t.id})" class="rounded-lg bg-[#fdf0f3] px-2 py-1 text-xs font-bold text-[#c96a82]">Hapus</button></td>
-        </tr>`).join('');
-    }
-    function addDeposit() {
-      const date = document.getElementById('trkDate').value;
-      const amount = Math.max(0, Number(document.getElementById('trkAmount').value) || 0);
-      if (!date || amount <= 0) return showToast('Isi tanggal & nominal', true);
-      state.tracker.push({
-        id: Date.now(), date, monthLabel: getMonthLabel(date),
-        who: document.getElementById('trkWho').value,
-        alloc: document.getElementById('trkAlloc').value,
-        amount, note: document.getElementById('trkNote').value.trim()
-      });
-      document.getElementById('trkAmount').value = '';
-      document.getElementById('trkNote').value = '';
-      saveState(); renderAll(); showToast('Setoran tercatat!');
-    }
-    function delDeposit(id) {
-      state.tracker = state.tracker.filter(t => t.id !== id);
-      saveState(); renderAll();
-    }
-
-    /* ================= TAB 6: AI & REFERENSI NYATA ================= */
-    function saveAiSettings() {
-      state.aiConfig.useGrounding = document.getElementById('aiGroundingToggle').checked;
-      state.aiConfig.model = document.getElementById('aiModelInput').value.trim() || 'gemini-2.5-flash';
-      saveState();
-    }
-    function saveAiApiKey() {
-      state.aiConfig.userApiKey = document.getElementById('aiApiKeyInput').value.trim();
-      saveAiSettings(); showToast('API Key disimpan lokal di perangkat ini');
-    }
-    function clearAiApiKey() {
-      state.aiConfig.userApiKey = '';
-      document.getElementById('aiApiKeyInput').value = '';
-      saveState(); showToast('API Key dihapus');
-    }
-    function clearAiChat() {
-      document.getElementById('aiChatBox').innerHTML = `<div class="ai-msg-bot rounded-2xl p-4 text-xs text-[#24303e]">Chat dibersihkan. Siap membantu!</div>`;
-    }
-    function appendChat(role, htmlText, badge = '', sources = []) {
-      const box = document.getElementById('aiChatBox');
-      const div = document.createElement('div');
-      div.className = `${role === 'user' ? 'ai-msg-user ml-auto max-w-[85%]' : 'ai-msg-bot max-w-[95%]'} rounded-2xl p-3.5 text-xs leading-relaxed text-[#24303e]`;
-      let srcHtml = '';
-      if (sources && sources.length) {
-        srcHtml = `<div class="mt-2 border-t border-slate-200 pt-2"><div class="text-[10px] font-bold text-[#4a7fb5]">Sumber:</div><ul class="mt-1 space-y-0.5">${sources.map(s => `<li><a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-[#4a7fb5] underline">${escapeHtml(s.title || s.uri)}</a></li>`).join('')}</ul></div>`;
-      }
-      div.innerHTML = `${badge ? `<div class="mb-1.5 inline-block rounded-full bg-[#eef5fc] px-2 py-0.5 text-[10px] font-bold text-[#4a7fb5]">${escapeHtml(badge)}</div>` : ''}<div>${htmlText}</div>${srcHtml}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function offlineSmartAnalysis() {
-      const series = getMonthlySeries();
-      const bg = computeBudgets();
-      const dpM = getDpMonths();
-      const hOpt = getActiveHouseOption();
-      const pk = hOpt.price * (1 - state.house.dpPct / 100);
-      const pmt15 = calcPMT(pk, state.house.rateMod, 15);
-      const pmt20 = calcPMT(pk, state.house.rateMod, 20);
-      const rem36 = calcRemainingAfterMonths(pk, state.house.rateFixed, 15, 36);
-      const pmtFlt = calcPMT(rem36, state.house.rateFloat, 12);
-      const r15 = state.house.salary > 0 ? (pmt15 / state.house.salary) * 100 : 0;
-      const r20 = state.house.salary > 0 ? (pmt20 / state.house.salary) * 100 : 0;
-      const gap55 = series[55] - bg.hematInf;
-
-      const dAwal8 = hOpt.price * ((state.house.dpPct + 8) / 100);
-      const dAwal16 = hOpt.price * ((state.house.dpPct + 16) / 100);
-
-      return `
-        <strong>Analisis Pintar Offline (Data Live Anda)</strong><br><br>
-        • <strong>Jadwal 3 Fase:</strong><br>
-          – Lamaran (Sabtu, 16 Mar 2030 / 38 bln): <b>${formatRp(series[38])}</b><br>
-          – Target DP Rumah (${dpM} bln): <b>${formatRp(series[dpM])}</b><br>
-          – Nikah (Sabtu, 2 Agt 2031 / 55 bln): <b>${formatRp(series[55])}</b> vs Hemat <b>${formatRp(bg.hematInf)}</b> → <b>${formatRp(gap55, true)}</b><br><br>
-        • <strong>Kesehatan KPR (${hOpt.label}, DP ${state.house.dpPct}%):</strong><br>
-          – Tenor 15 Thn @${formatPct(state.house.rateMod, 1)}: <b>${formatRp(pmt15)}/bln</b> (${formatPct(r15, 1)} dari gaji)<br>
-          – Solusi Tenor 20 Thn @${formatPct(state.house.rateMod, 1)}: <b>${formatRp(pmt20)}/bln</b> (${formatPct(r20, 1)} dari gaji — lebih lega!)<br>
-          – Uji Floating ${formatPct(state.house.rateFloat, 1)} thn ke-4 (15 thn): <b>${formatRp(pmtFlt)}/bln</b><br><br>
-        • <strong>Preset Non-DP (${dpM} bln):</strong><br>
-          – Standar (8%): Dana Awal <b>${formatRp(dAwal8)}</b> (${formatRp(dAwal8 / dpM)}/bln)<br>
-          – Konservatif Sheet (16%): Dana Awal <b>${formatRp(dAwal16)}</b> (${formatRp(dAwal16 / dpM)}/bln)
-      `;
-    }
-
-    async function sendAiFromInput() {
-      const inp = document.getElementById('aiUserInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      inp.value = '';
-      await sendAiPrompt(txt);
-    }
-    async function sendAiPrompt(userText) {
-      appendChat('user', escapeHtml(userText));
-      const apiKey = state.aiConfig.userApiKey;
-      if (!apiKey) {
-        appendChat('bot', offlineSmartAnalysis(), 'Analisis Pintar Offline (Tanpa API Key)');
-        return;
-      }
-      const model = state.aiConfig.model || 'gemini-2.5-flash';
-      const prompt = `Konteks Lagsya & Alisya:\nLamaran: Sabtu 16 Mar 2030, DP Rumah: Mar 2031, Nikah: Sabtu 2 Agt 2031.\nGaji: ${formatRp(state.house.salary)}, Rumah: ${formatRp(getActiveHouseOption().price)} DP ${state.house.dpPct}%.\nPertanyaan: ${userText}`;
+    async function loadData() {
+      const pin = document.getElementById('pinInput').value.trim();
       try {
-        const payload = { contents: [{ parts: [{ text: prompt }] }] };
-        if (state.aiConfig.useGrounding) payload.tools = [{ google_search: {} }];
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        const cand = data?.candidates?.[0];
-        const reply = cand?.content?.parts?.[0]?.text || 'Tidak ada respons.';
-        const sources = (cand?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(w => w && w.uri);
-        appendChat('bot', escapeHtml(reply).replace(/\n/g, '<br>'), 'Gemini AI', sources);
+        setStatus('Memuat data dari Google Sheets... ☁️', false);
+        const data = await callApi({ action: 'getAll', pin });
+        render(data);
       } catch (e) {
-        appendChat('bot', offlineSmartAnalysis(), 'Fallback Offline');
+        setStatus('Gagal: ' + e.message, true);
       }
     }
 
-    function updateRefCity(v) { state.refFilter.city = v; saveState(); renderLiveLinks(); }
-    function updateRefOlxRange(v) { state.refFilter.olxRange = v; saveState(); renderLiveLinks(); }
-    function syncOlxRangeToActive() {
-      const o = getActiveHouseOption();
-      state.refFilter.olxRange = o.range;
-      saveState(); renderLiveLinks(); showToast(`Rentang OLX disinkronkan: ${o.range} jt`);
-    }
-    function renderLiveLinks() {
-      const city = state.refFilter.city || 'Jabodetabek';
-      const rng = state.refFilter.olxRange || '0-400';
-      document.getElementById('refCity').value = state.refFilter.city;
-      document.getElementById('refOlxRange').value = rng;
+    async function addDeposit() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const tanggal = document.getElementById('depDate').value;
+      const penyetor = document.getElementById('depPerson').value;
+      const nominal = Number(document.getElementById('depAmount').value);
+      const pos = document.getElementById('depPos').value;
+      const catatan = document.getElementById('depNote').value.trim();
 
-      const houseLinks = [
-        { t: `OLX Properti ${city} (${rng} jt)`, u: `https://www.olx.co.id/items/q-${encodeURIComponent(`rumah bekas ${city} ${rng.replace('-', ' ')} juta`)}` },
-        { t: `Google site:olx.co.id ${city}`, u: `https://www.google.com/search?q=${encodeURIComponent(`site:olx.co.id rumah dijual ${city} SHM`)}` },
-        { t: `Rumah123 (${city})`, u: `https://www.google.com/search?q=${encodeURIComponent(`site:rumah123.com rumah bekas ${city}`)}` },
-        { t: `Kalkulator BPHTB ${city}`, u: `https://www.google.com/search?q=${encodeURIComponent(`cara hitung BPHTB NPOPTKP ${city}`)}` }
-      ];
-      document.getElementById('liveHouseLinks').innerHTML = houseLinks.map(l => `<a href="${l.u}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-[#c5dcf1] bg-[#eef5fc]/60 px-3 py-2 text-xs font-bold text-[#4a7fb5] hover:bg-[#eef5fc]">↗ ${l.t}</a>`).join('');
-
-      const wedLinks = [
-        { t: `Bridestory Vendor (${city})`, u: `https://www.google.com/search?q=${encodeURIComponent(`site:bridestory.com intimate wedding resto ${city}`)}` },
-        { t: `Tokopedia Cincin & Seserahan`, u: `https://www.tokopedia.com/search?q=${encodeURIComponent('cincin nikah emas seserahan akrilik')}` },
-        { t: `Shopee Mahar & Souvenir`, u: `https://shopee.co.id/search?keyword=${encodeURIComponent('mahar logam mulia souvenir nikah')}` },
-        { t: `Tarif Resmi KUA (Kemenag)`, u: `https://www.google.com/search?q=${encodeURIComponent('site:kemenag.go.id biaya nikah KUA hari libur 600000')}` }
-      ];
-      document.getElementById('liveWeddingLinks').innerHTML = wedLinks.map(l => `<a href="${l.u}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-[#f3cdd6] bg-[#fdf0f3]/60 px-3 py-2 text-xs font-bold text-[#c96a82] hover:bg-[#fdf0f3]">↗ ${l.t}</a>`).join('');
-    }
-
-    function addBookmark() {
-      const name = document.getElementById('bmName').value.trim();
-      const price = Math.max(0, Number(document.getElementById('bmPrice').value) || 0);
-      if (!name || price <= 0) return showToast('Nama & harga wajib diisi', true);
-      state.bookmarks.push({
-        id: Date.now(),
-        cat: document.getElementById('bmCat').value,
-        name, url: document.getElementById('bmUrl').value.trim(),
-        price, note: document.getElementById('bmNote').value.trim()
-      });
-      document.getElementById('bmName').value = '';
-      document.getElementById('bmUrl').value = '';
-      document.getElementById('bmPrice').value = '';
-      document.getElementById('bmNote').value = '';
-      saveState(); renderBookmarks(); showToast('Referensi disimpan!');
-    }
-    function delBookmark(id) {
-      state.bookmarks = state.bookmarks.filter(b => b.id !== id);
-      saveState(); renderBookmarks();
-    }
-    function renderBookmarks() {
-      document.getElementById('refBadgeCount').textContent = state.bookmarks.length;
-      const body = document.getElementById('bookmarkTableBody');
-      if (!state.bookmarks.length) {
-        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-[#5f6f82]">Belum ada bookmark referensi nyata tersimpan.</td></tr>`;
+      if (!(nominal > 0)) {
+        setStatus('Nominal harus lebih dari 0 ya 🥺', true);
         return;
       }
-      const hPrice = getActiveHouseOption().price;
-      body.innerHTML = state.bookmarks.map(b => {
-        let diff = '-';
-        if (b.cat === 'Rumah OLX') {
-          const d = b.price - hPrice;
-          diff = `<span class="font-bold ${d <= 0 ? 'text-[#4d856a]' : 'text-[#c96a82]'}">${formatRp(d, true)}</span>`;
-        } else if (b.cat === 'Resto') {
-          const d = b.price - state.params.restoPrice;
-          diff = `<span class="font-bold ${d <= 0 ? 'text-[#4d856a]' : 'text-[#c96a82]'}">${formatRp(d, true)}</span>`;
-        }
-        return `<tr>
-          <td class="text-xs">${escapeHtml(b.cat)}</td>
-          <td class="font-bold">${b.url && b.url.startsWith('http') ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="text-[#4a7fb5] underline">${escapeHtml(b.name)}</a>` : escapeHtml(b.name)}</td>
-          <td class="text-right font-bold">${formatRp(b.price)}</td>
-          <td class="text-right text-xs">${diff}</td>
-          <td class="text-xs">${escapeHtml(b.note)}</td>
-          <td class="text-center"><button onclick="delBookmark(${b.id})" class="rounded-lg bg-[#fdf0f3] px-2 py-1 text-[10px] font-bold text-[#c96a82]">Hapus</button></td>
-        </tr>`;
-      }).join('');
+
+      try {
+        setStatus('Menyimpan ke Google Sheets... ✨', false);
+        const data = await callApi({ action: 'addDeposit', pin, tanggal, penyetor, nominal, pos, catatan });
+        document.getElementById('depAmount').value = '';
+        document.getElementById('depNote').value = '';
+        render(data);
+      } catch (e) {
+        setStatus('Gagal menyimpan: ' + e.message, true);
+      }
     }
 
-    /* ================= EXPORT / IMPORT / RESET ================= */
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `tabungan-lagsya-alisya-v3-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click(); URL.revokeObjectURL(a.href);
-      showToast('Backup JSON diunduh');
+    async function removeDeposit(id) {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!confirm('Yakin mau hapus setoran ini dari Google Sheets?')) return;
+      try {
+        setStatus('Menghapus catatan... 🫧', false);
+        const data = await callApi({ action: 'deleteDeposit', pin, id });
+        render(data);
+      } catch (e) {
+        setStatus('Gagal menghapus: ' + e.message, true);
+      }
     }
-    function importBackupJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try {
-          state = { ...getDefaultState(), ...JSON.parse(ev.target.result) };
-          saveState(); renderAll(); showToast('Backup JSON dipulihkan');
-        } catch (err) { showToast('File JSON tidak valid', true); }
-      };
-      r.readAsText(f); e.target.value = '';
-    }
-    function exportTrackerCSV() {
-      const lines = ['TANGGAL,PERIODE,PENYETOR,ALOKASI,NOMINAL,CATATAN'];
-      state.tracker.forEach(t => lines.push(`"${t.date}","${t.monthLabel}","${t.who}","${t.alloc}",${t.amount},"${(t.note || '').replace(/"/g, '""')}"`));
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'tracker-nabung-lagsya-alisya.csv';
-      a.click(); URL.revokeObjectURL(a.href);
-      showToast('CSV Tracker diunduh');
-    }
-    function promptResetData() {
-      openConfirmModal('Reset ke Data Awal?', 'Semua perubahan lokal akan dikembalikan ke data exact awal.', () => {
-        state = getDefaultState(); saveState(); renderAll(); showToast('Data direset');
-      });
-    }
-
-    function renderAll() {
-      const series = getMonthlySeries();
-      const rm = computeRoadmap();
-      const bg = computeBudgets();
-      const totalSaved = state.tracker.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      renderDashboard(series, rm, bg, totalSaved);
-      renderNikah(series, bg);
-      renderHouse(series);
-      renderChecklist();
-      renderTracker();
-      renderLiveLinks();
-      renderBookmarks();
-      document.getElementById('aiApiKeyInput').value = state.aiConfig.userApiKey || '';
-      document.getElementById('aiModelInput').value = state.aiConfig.model || 'gemini-2.5-flash';
-      document.getElementById('aiGroundingToggle').checked = Boolean(state.aiConfig.useGrounding);
-      tickCountdowns();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      setInterval(tickCountdowns, 60000);
-    });
   </script>
 </body>
 </html>

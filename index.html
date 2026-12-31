@@ -8,6 +8,339 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=7" />
+
+  <!-- Perbaikan khusus kerapihan tabel & layout (tanpa ubah style.css / app.js) -->
+  <style>
+    .container {
+      max-width: 1200px;
+    }
+
+    /* Info Box lebih tahan teks panjang */
+    .info-box {
+      min-width: 0;
+    }
+    .info-val {
+      overflow-wrap: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Petunjuk geser tabel khusus layar kecil / HP */
+    .table-scroll-hint {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #5c7870;
+      margin: -4px 0 8px;
+    }
+    @media (max-width: 980px) {
+      .table-scroll-hint {
+        display: flex;
+      }
+    }
+
+    /* Wadah Tabel Berbingkai Halus & Sticky Header */
+    .table-wrap,
+    #dashExtraWrap .table-wrap,
+    #rumahExtraWrap .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 62vh;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid #d5e7e0;
+      border-radius: 14px;
+      background: #ffffff;
+      scrollbar-width: thin;
+      scrollbar-color: #b4d5c8 #f2faf6;
+    }
+    .table-wrap.no-max-h {
+      max-height: none;
+    }
+    .table-wrap::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-wrap::-webkit-scrollbar-track {
+      background: #f2faf6;
+      border-radius: 999px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #b4d5c8;
+      border-radius: 999px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: #89bea9;
+    }
+
+    /* Reset Tabel Umum agar Garis Rapi (tanpa double-border) */
+    .table-wrap table,
+    #dashExtraWrap table,
+    #rumahExtraWrap table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #2f4641;
+      background: #ffffff;
+    }
+
+    /* Lebar minimum tiap tabel agar tidak tergencet di layar sempit */
+    table.table-tracker {
+      min-width: 960px;
+    }
+    table.table-checklist {
+      min-width: 980px;
+    }
+    table.table-nondp {
+      min-width: 460px;
+    }
+
+    /* Header Tabel (Sticky & Rapi) */
+    .table-wrap thead th,
+    #dashExtraWrap thead th,
+    #rumahExtraWrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #e6f5ee;
+      color: #235943;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      padding: 11px 12px;
+      border-bottom: 2px solid #c5e3d6;
+      border-right: 1px solid #d9ece4;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .table-wrap thead th:last-child,
+    #dashExtraWrap thead th:last-child,
+    #rumahExtraWrap thead th:last-child {
+      border-right: none;
+    }
+
+    /* Isi Sel Tabel */
+    .table-wrap tbody td,
+    #dashExtraWrap tbody td,
+    #rumahExtraWrap tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5f0ec;
+      border-right: 1px solid #edf4f1;
+      vertical-align: middle;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    .table-wrap tbody td:last-child,
+    #dashExtraWrap tbody td:last-child,
+    #rumahExtraWrap tbody td:last-child {
+      border-right: none;
+    }
+    .table-wrap tbody tr:last-child td,
+    #dashExtraWrap tbody tr:last-child td,
+    #rumahExtraWrap tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Zebra Striping & Hover Baris */
+    .table-wrap tbody tr:nth-child(even) td,
+    #dashExtraWrap tbody tr:nth-child(even):not(.is-hdr) td,
+    #rumahExtraWrap tbody tr:nth-child(even):not(.is-hdr) td {
+      background: #f9fcfa;
+    }
+    .table-wrap tbody tr:hover td,
+    #dashExtraWrap tbody tr:not(.is-hdr):hover td,
+    #rumahExtraWrap tbody tr:not(.is-hdr):hover td {
+      background: #eef8f3;
+    }
+
+    /* Alignment Utilitas */
+    .table-wrap th.right,
+    .table-wrap td.right {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .table-wrap th.center,
+    .table-wrap td.center {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .table-wrap td.empty-row {
+      text-align: center;
+      color: #6c827c;
+      padding: 26px 16px;
+      background: #fcfefd;
+      border-right: none;
+    }
+
+    /* Perapihan khusus Tabel Tracker */
+    table.table-tracker td:nth-child(1),
+    table.table-tracker td:nth-child(2),
+    table.table-tracker td:nth-child(3),
+    table.table-tracker td:nth-child(5),
+    table.table-tracker td:nth-child(6),
+    table.table-tracker td:nth-child(8) {
+      white-space: nowrap;
+    }
+    table.table-tracker td:nth-child(3),
+    table.table-tracker th:nth-child(3),
+    table.table-tracker td:nth-child(8),
+    table.table-tracker th:nth-child(8) {
+      text-align: center;
+    }
+    table.table-tracker td:nth-child(4),
+    table.table-tracker td:nth-child(7) {
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      line-height: 1.2;
+    }
+    .btn-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-del:hover {
+      filter: brightness(0.95);
+    }
+
+    /* Perapihan khusus Tabel Checklist */
+    table.table-checklist td:nth-child(1),
+    table.table-checklist th:nth-child(1),
+    table.table-checklist td:nth-child(3),
+    table.table-checklist th:nth-child(3),
+    table.table-checklist td:nth-child(8),
+    table.table-checklist th:nth-child(8) {
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.table-checklist td:nth-child(2) {
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.4;
+    }
+    table.table-checklist td:nth-child(2) small {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.73rem;
+      color: #6c827c;
+      background: #f1f8f5;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    table.table-checklist td .mini-input {
+      width: 100%;
+      min-width: 112px;
+      height: 34px;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      border-radius: 9px;
+      border: 1.5px solid #cde2d9;
+      background: #ffffff;
+    }
+    table.table-checklist td input.mini-input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    table.table-checklist td .btn-save-mini {
+      white-space: nowrap;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      border: 1px solid #b5decb;
+    }
+    table.table-checklist td .btn-save-mini:hover {
+      background: #c8ebd9;
+    }
+
+    /* Perapihan khusus Tabel Biaya Non-DP Rumah */
+    table.table-nondp tbody tr:last-child td {
+      background: #f1faf5;
+      font-weight: 700;
+      color: #215742;
+      border-top: 1.5px solid #c5e3d6;
+    }
+    table.table-nondp td:nth-child(2),
+    table.table-nondp td:nth-child(3) {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Perapihan Tabel Tambahan dari Google Sheets (#dashExtraWrap & #rumahExtraWrap) */
+    #dashExtraWrap table.extra-table,
+    #rumahExtraWrap table.extra-table,
+    .table-wrap table.extra-table {
+      min-width: 780px;
+    }
+    #dashExtraWrap table.extra-table td,
+    #rumahExtraWrap table.extra-table td,
+    .table-wrap table.extra-table td {
+      border: none;
+      border-bottom: 1px solid #e5f0ec;
+      border-right: 1px solid #edf4f1;
+      white-space: pre-line;
+      word-break: normal;
+      overflow-wrap: break-word;
+      min-width: 108px;
+      max-width: 280px;
+      padding: 9px 11px;
+      vertical-align: top;
+      font-size: 0.8rem;
+      line-height: 1.42;
+    }
+    #dashExtraWrap table.extra-table td:first-child,
+    #rumahExtraWrap table.extra-table td:first-child,
+    .table-wrap table.extra-table td:first-child {
+      min-width: 175px;
+      font-weight: 600;
+      color: #2b453f;
+    }
+    #dashExtraWrap table.extra-table td:last-child,
+    #rumahExtraWrap table.extra-table td:last-child,
+    .table-wrap table.extra-table td:last-child {
+      border-right: none;
+    }
+    #dashExtraWrap table.extra-table tr.is-hdr td,
+    #rumahExtraWrap table.extra-table tr.is-hdr td,
+    .table-wrap table.extra-table tr.is-hdr td {
+      background: #e4f4ec;
+      color: #215742;
+      font-weight: 700;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      vertical-align: middle;
+      border-top: 1px solid #c5e3d6;
+      border-bottom: 2px solid #b6dac9;
+      padding: 10px 11px;
+    }
+
+    /* Jika extraWrap me-render <table> langsung di dalam .card tanpa .table-wrap */
+    #dashExtraWrap .card,
+    #rumahExtraWrap .card {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
 </head>
 <body>
 
@@ -102,12 +435,29 @@
 
       <div class="card">
         <h2 class="section-title">📒 Riwayat Setoran</h2>
+        <div class="table-scroll-hint">← Geser tabel ke samping untuk melihat semua kolom →</div>
         <div class="table-wrap">
-          <table>
+          <table class="table-tracker">
+            <colgroup>
+              <col style="width:112px;" />
+              <col style="width:126px;" />
+              <col style="width:110px;" />
+              <col style="width:190px;" />
+              <col style="width:126px;" />
+              <col style="width:136px;" />
+              <col style="width:180px;" />
+              <col style="width:66px;" />
+            </colgroup>
             <thead>
               <tr>
-                <th>Tanggal</th><th>Periode</th><th>Penyetor</th><th>Alokasi Pos</th>
-                <th class="right">Nominal</th><th class="right">Saldo Kumulatif</th><th>Catatan</th><th class="right">Aksi</th>
+                <th>Tanggal</th>
+                <th>Periode</th>
+                <th class="center">Penyetor</th>
+                <th>Alokasi Pos</th>
+                <th class="right">Nominal</th>
+                <th class="right">Saldo Kumulatif</th>
+                <th>Catatan</th>
+                <th class="center">Aksi</th>
               </tr>
             </thead>
             <tbody id="depositRows"></tbody>
@@ -120,13 +470,29 @@
     <section id="page-checklist" class="page">
       <div class="card">
         <h2 class="section-title">✅ Rincian Kebutuhan &amp; Checklist</h2>
+        <div class="table-scroll-hint">← Geser tabel ke samping untuk edit realisasi &amp; status →</div>
         <div class="table-wrap">
-          <table>
+          <table class="table-checklist">
+            <colgroup>
+              <col style="width:48px;" />
+              <col style="width:240px;" />
+              <col style="width:105px;" />
+              <col style="width:124px;" />
+              <col style="width:124px;" />
+              <col style="width:142px;" />
+              <col style="width:148px;" />
+              <col style="width:88px;" />
+            </colgroup>
             <thead>
               <tr>
-                <th>No</th><th>Item &amp; Kategori</th><th>Prioritas</th>
-                <th class="right">Budget Hemat</th><th class="right">Budget Ideal</th>
-                <th class="right">Realisasi (Rp)</th><th>Status</th><th class="right">Simpan</th>
+                <th class="center">No</th>
+                <th>Item &amp; Kategori</th>
+                <th class="center">Prioritas</th>
+                <th class="right">Budget Hemat</th>
+                <th class="right">Budget Ideal</th>
+                <th class="right">Realisasi (Rp)</th>
+                <th>Status</th>
+                <th class="center">Simpan</th>
               </tr>
             </thead>
             <tbody id="checklistRows"></tbody>
@@ -149,10 +515,20 @@
 
       <div class="card">
         <h2 class="section-title">🧾 Estimasi Biaya Awal Non-DP</h2>
-        <div class="table-wrap">
-          <table>
+        <div class="table-scroll-hint">← Geser tabel ke samping jika terpotong →</div>
+        <div class="table-wrap no-max-h">
+          <table class="table-nondp">
+            <colgroup>
+              <col style="width:56%;" />
+              <col style="width:18%;" />
+              <col style="width:26%;" />
+            </colgroup>
             <thead>
-              <tr><th>Komponen</th><th class="right">% Harga</th><th class="right">Nominal</th></tr>
+              <tr>
+                <th>Komponen</th>
+                <th class="right">% Harga</th>
+                <th class="right">Nominal</th>
+              </tr>
             </thead>
             <tbody id="rumahNonDpRows"></tbody>
           </table>

@@ -1,524 +1,318 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabungan Berkah • Lagsya &amp; Alisya</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+<style>
+  .split-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1.5px dashed #8bc4ad;
+    background: #f3fbf7;
+  }
+  .split-panel.is-open { display: block; }
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .split-preview {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #215742;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .split-chip {
+    background: #ffffff;
+    border: 1px solid #cde4da;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .split-warn { color: #8e3f5c; font-size: 0.78rem; font-weight: 700; margin-top: 6px; }
+  .tracker-subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tracker-subtab-btn {
+    background: #f1faf6;
+    color: #2b453f;
+    border: 1.5px solid #cde2d9;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .tracker-subtab-btn.active {
+    background: #2c6b52;
+    color: #ffffff;
+    border-color: #2c6b52;
+  }
+  .tracker-bucket-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 780px) { .tracker-bucket-grid { grid-template-columns: 1fr; } }
+  .tracker-bucket-card {
+    background: #ffffff;
+    border: 1.5px solid #d5e7e0;
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .tracker-bucket-card .lbl { font-size: 0.76rem; color: #5c7870; font-weight: 700; }
+  .tracker-bucket-card .val {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.15rem;
+    color: #215742;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
 
-  <style>
-    .container { max-width: 1200px; }
-    .info-box { min-width: 0; }
-    .info-val { overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+<script>
+(function () {
+  const SPLIT_VALUE = '__SPLIT_3_POS__';
+  const PRESETS = {
+    pre_lamaran: { l: 60, n: 25, r: 15 },
+    lamaran_nikah: { l: 10, n: 65, r: 25 },
+    post_nikah: { l: 5, n: 15, r: 80 },
+    custom: null
+  };
+  let activeBucket = 'all';
+  let isSplitting = false;
 
-    /* Sub-Tab Bar (untuk tabel-tabel di dalam Dashboard & Rumah) */
-    .subtab-container {
-      margin-bottom: 16px;
-    }
-    .subtab-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 6px;
-      background: #f1faf6;
-      border: 1.5px solid #d5e7e0;
-      border-radius: 16px;
-    }
-    .subtab-btn {
-      flex: 1 1 auto;
-      min-width: fit-content;
-      background: transparent;
-      color: #4b6961;
-      border: 1px solid transparent;
-      border-radius: 11px;
-      padding: 8px 14px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .subtab-btn:hover {
-      background: rgba(255, 255, 255, 0.7);
-      color: #235943;
-    }
-    .subtab-btn.active {
-      background: #ffffff;
-      color: #215742;
-      border-color: #b8ddd0;
-      box-shadow: 0 4px 10px rgba(46, 107, 82, 0.1);
-    }
-    .subtab-panel {
-      display: none;
-      animation: fadeSubTab 0.2s ease;
-    }
-    .subtab-panel.active {
-      display: block;
-    }
-    @keyframes fadeSubTab {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+  const fmtRp = (n) => 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
-    /* Petunjuk geser tabel khusus layar kecil / HP */
-    .table-scroll-hint {
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: #5c7870;
-      margin: -4px 0 8px;
-    }
-    @media (max-width: 980px) {
-      .table-scroll-hint { display: flex; }
-    }
+  function detectBucket(posText) {
+    const t = String(posText || '').toLowerCase();
+    if (t.includes('lamar')) return 'lamaran';
+    if (t.includes('rumah') || t.includes('kpr') || t.includes('dp')) return 'rumah';
+    return 'nikah';
+  }
 
-    /* Wadah Tabel Berbingkai Halus & Sticky Header */
-    .table-wrap,
-    #dashExtraWrap .table-wrap,
-    #rumahExtraWrap .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      overflow-y: auto;
-      max-height: 62vh;
-      -webkit-overflow-scrolling: touch;
-      border: 1.5px solid #d5e7e0;
-      border-radius: 14px;
-      background: #ffffff;
-      scrollbar-width: thin;
-      scrollbar-color: #b4d5c8 #f2faf6;
-    }
-    .table-wrap.no-max-h { max-height: none; }
+  function ensureSplitUI() {
+    const posSelect = document.getElementById('depPos');
+    const trackerPage = document.getElementById('page-tracker');
+    if (!posSelect || !trackerPage) return;
 
-    .table-wrap table,
-    #dashExtraWrap table,
-    #rumahExtraWrap table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      color: #2f4641;
-      background: #ffffff;
+    if (!Array.from(posSelect.options).some(o => o.value === SPLIT_VALUE)) {
+      const opt = document.createElement('option');
+      opt.value = SPLIT_VALUE;
+      opt.textContent = '🔀 Nabung ke 3 Pos (Lamaran · Nikah · Rumah %)';
+      posSelect.prepend(opt);
     }
 
-    table.table-tracker { min-width: 960px; }
-    table.table-checklist { min-width: 980px; }
-    table.table-nondp { min-width: 460px; }
-
-    .table-wrap thead th,
-    #dashExtraWrap thead th,
-    #rumahExtraWrap thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: #e6f5ee;
-      color: #235943;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      font-size: 0.77rem;
-      font-weight: 700;
-      padding: 11px 12px;
-      border-bottom: 2px solid #c5e3d6;
-      border-right: 1px solid #d9ece4;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-    .table-wrap thead th:last-child,
-    #dashExtraWrap thead th:last-child,
-    #rumahExtraWrap thead th:last-child { border-right: none; }
-
-    .table-wrap tbody td,
-    #dashExtraWrap tbody td,
-    #rumahExtraWrap tbody td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e5f0ec;
-      border-right: 1px solid #edf4f1;
-      vertical-align: middle;
-      text-align: left;
-      font-variant-numeric: tabular-nums;
-    }
-    .table-wrap tbody td:last-child,
-    #dashExtraWrap tbody td:last-child,
-    #rumahExtraWrap tbody td:last-child { border-right: none; }
-    .table-wrap tbody tr:last-child td,
-    #dashExtraWrap tbody tr:last-child td,
-    #rumahExtraWrap tbody tr:last-child td { border-bottom: none; }
-
-    .table-wrap tbody tr:nth-child(even) td,
-    #dashExtraWrap tbody tr:nth-child(even):not(.is-hdr) td,
-    #rumahExtraWrap tbody tr:nth-child(even):not(.is-hdr) td { background: #f9fcfa; }
-    .table-wrap tbody tr:hover td,
-    #dashExtraWrap tbody tr:not(.is-hdr):hover td,
-    #rumahExtraWrap tbody tr:not(.is-hdr):hover td { background: #eef8f3; }
-
-    .table-wrap th.right, .table-wrap td.right { text-align: right; white-space: nowrap; }
-    .table-wrap th.center, .table-wrap td.center { text-align: center; white-space: nowrap; }
-    .table-wrap td.empty-row { text-align: center; color: #6c827c; padding: 26px 16px; background: #fcfefd; border-right: none; }
-
-    /* Tabel Tracker */
-    table.table-tracker td:nth-child(1),
-    table.table-tracker td:nth-child(2),
-    table.table-tracker td:nth-child(3),
-    table.table-tracker td:nth-child(5),
-    table.table-tracker td:nth-child(6),
-    table.table-tracker td:nth-child(8) { white-space: nowrap; }
-    table.table-tracker td:nth-child(3), table.table-tracker th:nth-child(3),
-    table.table-tracker td:nth-child(8), table.table-tracker th:nth-child(8) { text-align: center; }
-    .pill { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; padding: 4px 10px; font-size: 0.74rem; line-height: 1.2; }
-    .btn-del { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 32px; padding: 0 8px; border-radius: 9px; }
-
-    /* Tabel Checklist */
-    table.table-checklist td:nth-child(1), table.table-checklist th:nth-child(1),
-    table.table-checklist td:nth-child(3), table.table-checklist th:nth-child(3),
-    table.table-checklist td:nth-child(8), table.table-checklist th:nth-child(8) { text-align: center; white-space: nowrap; }
-    table.table-checklist td:nth-child(2) small {
-      display: inline-block; margin-top: 3px; font-size: 0.73rem;
-      color: #6c827c; background: #f1f8f5; padding: 2px 8px; border-radius: 999px;
-    }
-    table.table-checklist td .mini-input {
-      width: 100%; min-width: 112px; height: 34px; margin: 0;
-      padding: 6px 10px; font-size: 0.8rem; border-radius: 9px;
-      border: 1.5px solid #cde2d9; background: #ffffff;
-    }
-    table.table-checklist td input.mini-input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
-    table.table-checklist td .btn-save-mini { white-space: nowrap; height: 34px; padding: 0 12px; border-radius: 9px; font-size: 0.77rem; font-weight: 700; border: 1px solid #b5decb; }
-
-    /* Tabel Non-DP */
-    table.table-nondp tbody tr:last-child td { background: #f1faf5; font-weight: 700; color: #215742; border-top: 1.5px solid #c5e3d6; }
-    table.table-nondp td:nth-child(2), table.table-nondp td:nth-child(3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-    /* Tabel Tambahan / Sub-Tab */
-    table.extra-table { min-width: 720px; }
-    table.extra-table td {
-      white-space: pre-line;
-      word-break: normal;
-      overflow-wrap: break-word;
-      min-width: 108px;
-      max-width: 280px;
-      padding: 9px 12px;
-      vertical-align: top;
-      font-size: 0.8rem;
-      line-height: 1.42;
-    }
-    table.extra-table td:first-child { min-width: 175px; font-weight: 600; color: #2b453f; }
-    table.extra-table tr.is-hdr td {
-      background: #e4f4ec;
-      color: #215742;
-      font-weight: 700;
-      font-size: 0.78rem;
-      white-space: nowrap;
-      vertical-align: middle;
-      border-top: 1px solid #c5e3d6;
-      border-bottom: 2px solid #b6dac9;
-      padding: 10px 12px;
-    }
-  </style>
-</head>
-<body>
-
-  <!-- LAYAR KUNCI PIN (HANYA SAAT MASUK WEB) -->
-  <div id="lockScreen" class="lock-overlay">
-    <div class="lock-card">
-      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
-      <div class="hero-badge">🔒 Akses Privat</div>
-      <h2>Tabungan Lagsya &amp; Alisya</h2>
-      <p class="sub">Masukkan PIN sekali untuk masuk. Setelah masuk, sinkronisasi jalan tanpa PIN.</p>
-
-      <input id="pinGateInput" type="password" inputmode="numeric" maxlength="10" placeholder="🔑 Masukkan PIN (default: 160330)" />
-      <div id="pinGateError" class="gate-error"></div>
-      <button id="btnUnlock" class="btn-mint btn-full" onclick="unlockApp()">Masuk ke Web 🌿</button>
-    </div>
-  </div>
-
-  <!-- KONTEN UTAMA -->
-  <div id="appContent" class="container" style="display:none;">
-    <header class="card hero-card">
-      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
-      <div class="hero-badge">🌙 Terhubung ke Google Sheets Asli</div>
-      <h1>Tabungan Lagsya &amp; Alisya</h1>
-      <p class="sub">Rencana tabungan lamaran, nikah KUA &amp; resto, serta tabungan rumah</p>
-
-      <div class="sync-row">
-        <button class="btn-mint" onclick="loadData()">↻ Muat &amp; Sinkronkan</button>
-        <button class="btn-soft" onclick="lockApp()">🔒 Kunci</button>
-      </div>
-      <div id="statusText" class="status-pill">Status: Menunggu sinkronisasi... ☁️</div>
-    </header>
-
-    <nav class="nav-tabs" aria-label="Menu Tabungan">
-      <button class="nav-tab active" data-page="dashboard">📊 Dashboard &amp; Simulasi</button>
-      <button class="nav-tab" data-page="tracker">💰 Tracker Nabung</button>
-      <button class="nav-tab" data-page="checklist">✅ Kebutuhan &amp; Checklist</button>
-      <button class="nav-tab" data-page="rumah">🏡 Rumah &amp; KPR</button>
-    </nav>
-
-    <!-- PAGE 1: DASHBOARD & SIMULASI -->
-    <section id="page-dashboard" class="page active">
-      <div class="card">
-        <div class="progress-head">
-          <span class="section-title" style="margin:0;">📈 Progress Celengan vs Budget Hemat</span>
-          <b id="progressPct">0%</b>
+    if (!document.getElementById('splitConfigPanel')) {
+      const formCard = posSelect.closest('.card');
+      const panel = document.createElement('div');
+      panel.id = 'splitConfigPanel';
+      panel.className = 'split-panel';
+      panel.innerHTML = `
+        <div class="form-row" style="margin-bottom:0;">
+          <div class="field">
+            <label>🧭 Fase / Preset Rasio</label>
+            <select id="splitPreset">
+              <option value="pre_lamaran">Sebelum Lamaran (60% Lamaran · 25% Nikah · 15% Rumah)</option>
+              <option value="lamaran_nikah">Lamaran → Nikah (10% Lamaran · 65% Nikah · 25% Rumah)</option>
+              <option value="post_nikah">Setelah Nikah (5% Lamaran · 15% Nikah · 80% Rumah)</option>
+              <option value="custom">Custom (Atur % Sendiri)</option>
+            </select>
+          </div>
+          <div class="field"><label>💍 Lamaran (%)</label><input id="pctLamaran" type="number" min="0" max="100" value="60" /></div>
+          <div class="field"><label>🕌 Nikah (%)</label><input id="pctNikah" type="number" min="0" max="100" value="25" /></div>
+          <div class="field"><label>🏡 Rumah (%)</label><input id="pctRumah" type="number" min="0" max="100" value="15" /></div>
         </div>
-        <div class="progress-track">
-          <div id="progressFill" class="progress-fill" style="width:2%;"></div>
-        </div>
-      </div>
+        <div id="splitPreview" class="split-preview"></div>
+        <div id="splitWarn" class="split-warn"></div>
+      `;
+      if (formCard) formCard.appendChild(panel);
 
-      <div class="card">
-        <h2 class="section-title">🌿 Ringkasan Celengan &amp; Budget</h2>
-        <div id="dashSummaryGrid" class="info-grid"></div>
-      </div>
+      const presetEl = document.getElementById('splitPreset');
+      presetEl.addEventListener('change', () => {
+        const p = PRESETS[presetEl.value];
+        if (p) {
+          document.getElementById('pctLamaran').value = p.l;
+          document.getElementById('pctNikah').value = p.n;
+          document.getElementById('pctRumah').value = p.r;
+        }
+        updateSplitPreview();
+      });
 
-      <div class="card">
-        <h2 class="section-title">⚙️ Parameter Utama (dari Google Sheet)</h2>
-        <div id="dashParamsGrid" class="info-grid"></div>
-      </div>
-
-      <!-- Semua tabel lanjutan otomatis diubah jadi sub-tab oleh script di bawah -->
-      <div id="dashExtraWrap"></div>
-    </section>
-
-    <!-- PAGE 2: TRACKER NABUNG BULANAN -->
-    <section id="page-tracker" class="page">
-      <div class="kpi-grid">
-        <div class="kpi-card mint"><div class="kpi-label">Total Terkumpul</div><div id="kpiTotal" class="kpi-val">Rp0</div></div>
-        <div class="kpi-card sky"><div class="kpi-label">Setoran Lagsya</div><div id="kpiLagsya" class="kpi-val">Rp0</div></div>
-        <div class="kpi-card pink"><div class="kpi-label">Setoran Alisya</div><div id="kpiAlisya" class="kpi-val">Rp0</div></div>
-        <div class="kpi-card mint"><div class="kpi-label">Barengan / Bonus</div><div id="kpiBareng" class="kpi-val">Rp0</div></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">✍️ Catat Setoran Baru</h2>
-        <div class="form-row">
-          <div class="field"><label>📅 Tanggal</label><input id="depDate" type="date" /></div>
-          <div class="field"><label>🫶 Penyetor</label><select id="depPerson"></select></div>
-          <div class="field"><label>💸 Nominal (Rp)</label><input id="depAmount" type="number" min="1" placeholder="500000" /></div>
-        </div>
-        <div class="form-row">
-          <div class="field"><label>🫙 Alokasi Pos</label><select id="depPos"></select></div>
-          <div class="field"><label>📝 Catatan</label><input id="depNote" type="text" placeholder="Setoran rutin" /></div>
-          <div class="field field-btn"><button class="btn-pink btn-full" onclick="addDeposit()">💾 Simpan Setoran</button></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">🫙 Ringkasan per Alokasi Pos</h2>
-        <div id="posSummaryGrid" class="info-grid"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">📒 Riwayat Setoran</h2>
-        <div class="table-scroll-hint">← Geser tabel ke samping untuk melihat semua kolom →</div>
-        <div class="table-wrap">
-          <table class="table-tracker">
-            <colgroup>
-              <col style="width:112px;" />
-              <col style="width:126px;" />
-              <col style="width:110px;" />
-              <col style="width:190px;" />
-              <col style="width:126px;" />
-              <col style="width:136px;" />
-              <col style="width:180px;" />
-              <col style="width:66px;" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Periode</th>
-                <th class="center">Penyetor</th>
-                <th>Alokasi Pos</th>
-                <th class="right">Nominal</th>
-                <th class="right">Saldo Kumulatif</th>
-                <th>Catatan</th>
-                <th class="center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="depositRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 3: RINCIAN KEBUTUHAN & CHECKLIST -->
-    <section id="page-checklist" class="page">
-      <div class="card">
-        <h2 class="section-title">✅ Rincian Kebutuhan &amp; Checklist</h2>
-        <div class="table-scroll-hint">← Geser tabel ke samping untuk edit realisasi &amp; status →</div>
-        <div class="table-wrap">
-          <table class="table-checklist">
-            <colgroup>
-              <col style="width:48px;" />
-              <col style="width:240px;" />
-              <col style="width:105px;" />
-              <col style="width:124px;" />
-              <col style="width:124px;" />
-              <col style="width:142px;" />
-              <col style="width:148px;" />
-              <col style="width:88px;" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th class="center">No</th>
-                <th>Item &amp; Kategori</th>
-                <th class="center">Prioritas</th>
-                <th class="right">Budget Hemat</th>
-                <th class="right">Budget Ideal</th>
-                <th class="right">Realisasi (Rp)</th>
-                <th>Status</th>
-                <th class="center">Simpan</th>
-              </tr>
-            </thead>
-            <tbody id="checklistRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 4: TABUNGAN RUMAH & KPR -->
-    <section id="page-rumah" class="page">
-      <div class="card">
-        <h2 class="section-title">🏠 Pilihan Opsi &amp; Kapasitas Gaji</h2>
-        <div id="rumahOpsiGrid" class="info-grid"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">📐 Parameter &amp; Asumsi Rumah Bekas</h2>
-        <div id="rumahParamsGrid" class="info-grid"></div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">🧾 Estimasi Biaya Awal Non-DP</h2>
-        <div class="table-scroll-hint">← Geser tabel ke samping jika terpotong →</div>
-        <div class="table-wrap no-max-h">
-          <table class="table-nondp">
-            <colgroup>
-              <col style="width:56%;" />
-              <col style="width:18%;" />
-              <col style="width:26%;" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Komponen</th>
-                <th class="right">% Harga</th>
-                <th class="right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="rumahNonDpRows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">🤝 Ringkasan Beban Gabungan (Rumah + Nikah)</h2>
-        <div id="rumahGabunganGrid" class="info-grid"></div>
-      </div>
-
-      <!-- Semua tabel lanjutan otomatis diubah jadi sub-tab oleh script di bawah -->
-      <div id="rumahExtraWrap"></div>
-    </section>
-
-    <footer class="footer-note">
-      Semoga Allah mudahkan &amp; berkahi langkah Lagsya &amp; Alisya 🌙
-    </footer>
-  </div>
-
-  <script src="app.js?v=7"></script>
-
-  <!-- Script otomatis mengubah tabel-tabel lanjutan menjadi sub-tab rapi -->
-  <script>
-    (function () {
-      function convertExtraToSubTabs(wrapId) {
-        const wrap = document.getElementById(wrapId);
-        if (!wrap || wrap.dataset.tabified === '1') return;
-
-        // Ambil semua kartu (.card) atau tabel yang di-render oleh app.js
-        const cards = Array.from(wrap.querySelectorAll(':scope > .card'));
-        const tables = cards.length ? [] : Array.from(wrap.querySelectorAll('table'));
-        const items = cards.length ? cards : tables;
-        if (items.length <= 1) return;
-
-        wrap.dataset.tabified = '1';
-
-        const container = document.createElement('div');
-        container.className = 'card subtab-container';
-
-        const bar = document.createElement('div');
-        bar.className = 'subtab-bar';
-        bar.setAttribute('role', 'tablist');
-
-        const panelsWrap = document.createElement('div');
-
-        items.forEach((el, idx) => {
-          // Cari judul tab dari h2/h3/.section-title atau baris pertama tabel
-          let title = '';
-          const heading = el.querySelector('h2, h3, .section-title');
-          if (heading && heading.textContent.trim()) {
-            title = heading.textContent.trim();
-            heading.style.display = 'none';
-          } else {
-            const firstCell = el.querySelector('tr td, tr th');
-            title = firstCell ? firstCell.textContent.trim().slice(0, 32) : `Tabel ${idx + 1}`;
-          }
-          if (title.length > 34) title = title.slice(0, 32) + '…';
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'subtab-btn' + (idx === 0 ? ' active' : '');
-          btn.textContent = title;
-
-          const panel = document.createElement('div');
-          panel.className = 'subtab-panel' + (idx === 0 ? ' active' : '');
-
-          const hint = document.createElement('div');
-          hint.className = 'table-scroll-hint';
-          hint.textContent = '← Geser tabel ke samping jika terpotong →';
-          panel.appendChild(hint);
-
-          // Jika elemen asli adalah .card, lepas border/shadow ganda
-          if (el.classList && el.classList.contains('card')) {
-            el.style.border = 'none';
-            el.style.boxShadow = 'none';
-            el.style.padding = '0';
-            el.style.margin = '0';
-          }
-          panel.appendChild(el);
-
-          btn.addEventListener('click', () => {
-            bar.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
-            panelsWrap.querySelectorAll('.subtab-panel').forEach(p => p.classList.remove('active'));
-            btn.classList.add('active');
-            panel.classList.add('active');
-          });
-
-          bar.appendChild(btn);
-          panelsWrap.appendChild(panel);
+      ['pctLamaran', 'pctNikah', 'pctRumah'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          presetEl.value = 'custom';
+          updateSplitPreview();
         });
+      });
+      document.getElementById('depAmount')?.addEventListener('input', updateSplitPreview);
+    }
 
-        container.appendChild(bar);
-        container.appendChild(panelsWrap);
-        wrap.innerHTML = '';
-        wrap.appendChild(container);
+    const togglePanel = () => {
+      const panel = document.getElementById('splitConfigPanel');
+      if (!panel) return;
+      panel.classList.toggle('is-open', posSelect.value === SPLIT_VALUE);
+      updateSplitPreview();
+    };
+    if (!posSelect.dataset.splitBound) {
+      posSelect.dataset.splitBound = '1';
+      posSelect.addEventListener('change', togglePanel);
+    }
+    togglePanel();
+
+    const depositRows = document.getElementById('depositRows');
+    const historyCard = depositRows?.closest('.card');
+    if (historyCard && !document.getElementById('trackerSplitBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'trackerSplitBar';
+      bar.innerHTML = `
+        <div class="tracker-bucket-grid">
+          <div class="tracker-bucket-card"><div class="lbl">💍 Tracker Lamaran</div><div id="bucketSumLamaran" class="val">Rp0</div></div>
+          <div class="tracker-bucket-card"><div class="lbl">🕌 Tracker Nikah</div><div id="bucketSumNikah" class="val">Rp0</div></div>
+          <div class="tracker-bucket-card"><div class="lbl">🏡 Tracker Rumah</div><div id="bucketSumRumah" class="val">Rp0</div></div>
+        </div>
+        <div class="tracker-subtabs" role="tablist">
+          <button type="button" class="tracker-subtab-btn active" data-bucket="all">Semua</button>
+          <button type="button" class="tracker-subtab-btn" data-bucket="lamaran">💍 Lamaran</button>
+          <button type="button" class="tracker-subtab-btn" data-bucket="nikah">🕌 Nikah</button>
+          <button type="button" class="tracker-subtab-btn" data-bucket="rumah">🏡 Rumah</button>
+        </div>
+      `;
+      const titleEl = historyCard.querySelector('.section-title');
+      if (titleEl) titleEl.after(bar);
+      else historyCard.prepend(bar);
+
+      bar.querySelectorAll('.tracker-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeBucket = btn.dataset.bucket;
+          bar.querySelectorAll('.tracker-subtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          applyBucketFilter();
+        });
+      });
+    }
+  }
+
+  function updateSplitPreview() {
+    const amount = Number(document.getElementById('depAmount')?.value || 0);
+    const l = Number(document.getElementById('pctLamaran')?.value || 0);
+    const n = Number(document.getElementById('pctNikah')?.value || 0);
+    const r = Number(document.getElementById('pctRumah')?.value || 0);
+    const sum = l + n + r;
+    const prev = document.getElementById('splitPreview');
+    const warn = document.getElementById('splitWarn');
+    if (!prev || !warn) return;
+
+    const lAmt = Math.round(amount * (l / 100));
+    const nAmt = Math.round(amount * (n / 100));
+    const rAmt = Math.max(0, Math.round(amount) - lAmt - nAmt);
+
+    prev.innerHTML = `
+      <span class="split-chip">💍 Lamaran (${l}%): ${fmtRp(lAmt)}</span>
+      <span class="split-chip">🕌 Nikah (${n}%): ${fmtRp(nAmt)}</span>
+      <span class="split-chip">🏡 Rumah (${r}%): ${fmtRp(rAmt)}</span>
+    `;
+    warn.textContent = sum === 100 ? '' : `Total persentase saat ini ${sum}% (harus 100%).`;
+  }
+
+  function parseNominalCell(text) {
+    const digits = String(text || '').replace(/[^0-9-]/g, '');
+    return Number(digits) || 0;
+  }
+
+  function applyBucketFilter() {
+    const tbody = document.getElementById('depositRows');
+    if (!tbody) return;
+    let sumL = 0, sumN = 0, sumR = 0;
+
+    Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+      const cells = tr.querySelectorAll('td');
+      if (cells.length < 5) return;
+      const posText = cells[3]?.textContent || '';
+      const bucket = detectBucket(posText);
+      const nom = parseNominalCell(cells[4]?.textContent || '0');
+      if (bucket === 'lamaran') sumL += nom;
+      else if (bucket === 'rumah') sumR += nom;
+      else sumN += nom;
+
+      tr.style.display = (activeBucket === 'all' || activeBucket === bucket) ? '' : 'none';
+    });
+
+    const elL = document.getElementById('bucketSumLamaran');
+    const elN = document.getElementById('bucketSumNikah');
+    const elR = document.getElementById('bucketSumRumah');
+    if (elL) elL.textContent = fmtRp(sumL);
+    if (elN) elN.textContent = fmtRp(sumN);
+    if (elR) elR.textContent = fmtRp(sumR);
+  }
+
+  function wrapAddDeposit() {
+    const orig = window.addDeposit;
+    if (typeof orig !== 'function' || orig._splitWrapped) return;
+
+    const wrapped = async function () {
+      if (isSplitting) return orig.apply(this, arguments);
+      const posSelect = document.getElementById('depPos');
+      if (!posSelect || posSelect.value !== SPLIT_VALUE) {
+        return orig.apply(this, arguments);
       }
 
-      // Pantau perubahan saat app.js selesai memuat data dari Google Sheet
-      ['dashExtraWrap', 'rumahExtraWrap'].forEach(id => {
-        const target = document.getElementById(id);
-        if (!target) return;
-        const obs = new MutationObserver(() => {
-          if (target.dataset.tabified === '1') return;
-          if (target.querySelectorAll('table').length > 1) {
-            convertExtraToSubTabs(id);
-          }
-        });
-        obs.observe(target, { childList: true, subtree: true });
-      });
-    })();
-  </script>
-</body>
-</html>
+      const amountEl = document.getElementById('depAmount');
+      const noteEl = document.getElementById('depNote');
+      const total = Number(amountEl?.value || 0);
+      const l = Number(document.getElementById('pctLamaran')?.value || 0);
+      const n = Number(document.getElementById('pctNikah')?.value || 0);
+      const r = Number(document.getElementById('pctRumah')?.value || 0);
+
+      if (!(total > 0)) return orig.apply(this, arguments);
+      if (l + n + r !== 100) {
+        const warn = document.getElementById('splitWarn');
+        if (warn) warn.textContent = 'Total persentase harus pas 100% sebelum disimpan.';
+        return;
+      }
+
+      const parts = [
+        { pos: 'Lamaran di Rumah (2030)', pct: l, amt: Math.round(total * l / 100) },
+        { pos: 'Akad KUA & Resto (2031)', pct: n, amt: Math.round(total * n / 100) },
+        { pos: 'Tabungan Rumah & KPR (DP & Biaya Awal)', pct: r, amt: 0 }
+      ];
+      parts[2].amt = Math.max(0, Math.round(total) - parts[0].amt - parts[1].amt);
+
+      const baseNote = (noteEl?.value || 'Setoran rutin').trim();
+      const origPosValue = posSelect.value;
+
+      isSplitting = true;
+      try {
+        for (const p of parts) {
+          if (p.amt <= 0) continue;
+          const matchingOpt = Array.from(posSelect.options).find(o => detectBucket(o.textContent) === detectBucket(p.pos));
+          posSelect.value = matchingOpt ? matchingOpt.value : p.pos;
+          amountEl.value = String(p.amt);
+          if (noteEl) noteEl.value = `${baseNote} [Split ${p.pct}%]`;
+          await orig.apply(this, arguments);
+        }
+        if (noteEl) noteEl.value = '';
+      } finally {
+        posSelect.value = origPosValue;
+        isSplitting = false;
+        updateSplitPreview();
+      }
+    };
+    wrapped._splitWrapped = true;
+    window.addDeposit = wrapped;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureSplitUI();
+    wrapAddDeposit();
+    applyBucketFilter();
+
+    const tbody = document.getElementById('depositRows');
+    if (tbody) {
+      new MutationObserver(() => {
+        ensureSplitUI();
+        applyBucketFilter();
+      }).observe(tbody, { childList: true });
+    }
+  });
+})();
+</script>
